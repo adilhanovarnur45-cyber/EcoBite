@@ -473,7 +473,9 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
     {id:"manager",label:"Manager",desc:"Monitor analytics, financial impact, predictions and goals.",icon:"layout-dashboard",tag:"DECISIONS"},
     {id:"admin",label:"Admin",desc:"Manage users, cafeterias, permissions and system activity.",icon:"shield-check",tag:"CONTROL"},
   ];
+  const isAdmin=!!(user && user.role==="admin");
   const [hover,setHover]=useState(null);
+  const [denied,setDenied]=useState("");
 
   return (
     <div className="min-h-screen flex items-center justify-center p-5 soft-grid" style={{background:C.bg}}>
@@ -487,12 +489,13 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
 
         <div className="grid md:grid-cols-3 gap-4">
           {roles.map(r=>(
-            <button key={r.id} onClick={()=>onPick(r.id)} onMouseEnter={()=>setHover(r.id)} onMouseLeave={()=>setHover(null)}
-              className="text-left rounded-3xl p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+            <button key={r.id} onClick={()=>{ if(r.id==="admin" && !isAdmin){ setDenied("Access denied: only administrators can sign in to the Admin workspace."); return; } setDenied(""); onPick(r.id); }} onMouseEnter={()=>setHover(r.id)} onMouseLeave={()=>setHover(null)}
+              className={"text-left rounded-3xl p-6 transition-all duration-300 "+((r.id==="admin" && !isAdmin)?"cursor-not-allowed":"hover:-translate-y-1 cursor-pointer")}
               style={{
-                background:hover===r.id?C.hover:C.surface,
-                border:`1px solid ${hover===r.id?"rgba(143,209,79,.42)":C.border}`,
-                boxShadow:hover===r.id?"0 25px 70px rgba(0,0,0,.28)":"none"
+                background:(hover===r.id && !(r.id==="admin" && !isAdmin))?C.hover:C.surface,
+                border:`1px solid ${(hover===r.id && !(r.id==="admin" && !isAdmin))?"rgba(143,209,79,.42)":C.border}`,
+                boxShadow:(hover===r.id && !(r.id==="admin" && !isAdmin))?"0 25px 70px rgba(0,0,0,.28)":"none",
+                opacity:(r.id==="admin" && !isAdmin)?0.55:1
               }}>
               <div className="flex items-center justify-between">
                 <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{background:"rgba(143,209,79,.09)"}}>
@@ -503,11 +506,13 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
               <div className="mt-7" style={{fontFamily:C.heading,fontSize:17,fontWeight:700}}>{r.label}</div>
               <p className="mt-2" style={{fontSize:12,color:C.muted,lineHeight:1.65,minHeight:58}}>{r.desc}</p>
               <div className="mt-5 flex items-center justify-between" style={{color:C.accent,fontSize:12,fontWeight:700}}>
-                Enter workspace <Icon name="arrow-up-right" size={15}/>
+                {(r.id==="admin" && !isAdmin) ? <>Admins only <Icon name="lock" size={15}/></> : <>Enter workspace <Icon name="arrow-up-right" size={15}/></>}
               </div>
             </button>
           ))}
         </div>
+
+        {denied && <div className="text-center mt-5" style={{fontSize:13,fontWeight:700,color:"#c0392b"}}>{denied}</div>}
 
         <div className="text-center mt-7" style={{fontSize:11,color:C.muted}}>
           Signed in as <span style={{color:C.text}}>{user?.name||"User"}</span> · You can change role later
@@ -1246,7 +1251,7 @@ function App() {
   },[role]);
 
   if(!authed) return <AuthScreen theme={theme} toggleTheme={toggleTheme} onAuth={u=>{setUser(u);setAuthed(true)}}/>;
-  if(!role) return <RoleSelect theme={theme} toggleTheme={toggleTheme} user={user} onPick={r=>{setRole(r);setPage("dashboard");sb.from("users").update({role:r}).eq("user_id",user.user_id).then(()=>{})}}/>;
+  if(!role) return <RoleSelect theme={theme} toggleTheme={toggleTheme} user={user} onPick={r=>{if(r==="admin" && user.role!=="admin") return; setRole(r);setPage("dashboard");if(user.role!=="admin") sb.from("users").update({role:r}).eq("user_id",user.user_id).then(()=>{})}}/>;
 
   const logout=()=>{setAuthed(false);setRole(null);setUser(null);};
   const changeRole=()=>setRole(null);
