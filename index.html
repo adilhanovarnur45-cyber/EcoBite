@@ -631,7 +631,16 @@ function TopBar({user,role,onChangeRole,onLogout}) {
 
 /* ---------------- DASHBOARD ---------------- */
 
+const dlt=(c,p)=>(Number(p)>0)?`${Number(c)>=Number(p)?"+":"\u2212"}${Math.abs((Number(c)-Number(p))/Number(p)*100).toFixed(1)}%`:"\u2014";
+
 function Dashboard({stats,logs,setPage}) {
+  const {snap}=useContext(Ctx);
+  const prev=snap.prev||{};
+  const goal=snap.goal||{progress:0,target:5,rate:0};
+  const tr=snap.trend||[];
+  const trA=tr.slice(0,7).reduce((a,b)=>a+b,0), trB=tr.slice(7).reduce((a,b)=>a+b,0);
+  const trPct=trA>0?Math.abs((trB-trA)/trA*100).toFixed(0):"0";
+  const trText=`${trB<=trA?"\u2193":"\u2191"} ${trPct}% vs previous 7 days`;
   const wasteRate=((stats.wasteKg/((stats.preparedKg||100)))*100).toFixed(1);
   const avoided=Math.max(0,100-stats.wasteRate);
   const top=[...FOOD_ITEMS].sort((a,b)=>b.wasteKg-a.wasteKg)[0]||{name:"—",prepared:0,sold:0};
@@ -642,9 +651,9 @@ function Dashboard({stats,logs,setPage}) {
         action={<Button icon="plus" onClick={()=>setPage("production")}>Record Food</Button>}/>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <StatCard icon="chef-hat" label="Prepared Today" value={`${stats.prepared} portions`} sub="+6.4%" accent={C.accent}/>
-        <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold} portions`} sub="+4.1%" accent={C.amber}/>
-        <StatCard icon="trash-2" label="Food Waste" value={`${stats.wasteKg.toFixed(1)} kg`} sub="-12.8%" accent={C.red} onClick={()=>setPage("waste")}/>
+        <StatCard icon="chef-hat" label="Prepared Today" value={`${stats.prepared} portions`} sub={dlt(stats.prepared,prev.prepared)} accent={C.accent}/>
+        <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold} portions`} sub={dlt(stats.sold,prev.sold)} accent={C.amber}/>
+        <StatCard icon="trash-2" label="Food Waste" value={`${stats.wasteKg.toFixed(1)} kg`} sub={dlt(stats.wasteKg,prev.wasteKg)} accent={C.red} onClick={()=>setPage("waste")}/>
         <StatCard icon="trending-down" label="Waste Rate" value={`${stats.wasteRate}%`} sub="target < 10%" accent={C.blue}/>
       </div>
 
@@ -655,7 +664,7 @@ function Dashboard({stats,logs,setPage}) {
               <div style={{fontFamily:C.heading,fontWeight:600,fontSize:15}}>14-Day Waste Trend</div>
               <div style={{fontSize:11,color:C.muted,marginTop:3}}>Estimated total food waste per day</div>
             </div>
-            <div className="px-2.5 py-1.5 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10}}>↓ 18% vs previous period</div>
+            <div className="px-2.5 py-1.5 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10}}>{trText}</div>
           </div>
           <MiniChart/>
         </div>
@@ -673,7 +682,7 @@ function Dashboard({stats,logs,setPage}) {
               <b style={{color:C.accent}}>{top.name}</b> has the highest waste today. The system suggests preparing <b>{Math.round(top.sold*1.08)} portions</b> tomorrow instead of {top.prepared}.
             </div>
             <div className="flex items-center gap-2 mt-4" style={{fontSize:10.5,color:C.muted}}>
-              <Icon name="sparkles" size={13} color={C.accent}/> Estimated reduction: <b style={{color:C.accent}}>~2.4 kg waste/day</b>
+              <Icon name="sparkles" size={13} color={C.accent}/> Estimated reduction: <b style={{color:C.accent}}>~{Math.max(0,(top.prepared-Math.round(top.sold*1.08))*((stats.preparedKg||0)/Math.max(stats.prepared||1,1))).toFixed(1)} kg waste/day</b>
             </div>
           </div>
           <Button className="w-full mt-3" variant="subtle" icon="arrow-right" onClick={()=>setPage("recommendation")}>Open Recommendation</Button>
@@ -681,9 +690,9 @@ function Dashboard({stats,logs,setPage}) {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4 mt-4">
-        <ImpactCard icon="coins" title="Financial Impact" value={`${(stats.wasteKg*920).toLocaleString()} ₸`} label="estimated daily food cost lost" accent={C.amber}/>
+        <ImpactCard icon="coins" title="Financial Impact" value={`${Math.round((snap.stats&&snap.stats.loss)||0).toLocaleString()} ₸`} label="estimated daily food cost lost" accent={C.amber}/>
         <ImpactCard icon="cloud-off" title="Environmental Impact" value={`${(stats.wasteKg*2.4).toFixed(1)} kg CO₂e`} label="illustrative avoided footprint" accent={C.blue}/>
-        <ImpactCard icon="target" title="Reduction Goal" value="72%" label="monthly goal progress" accent={C.accent} progress={72}/>
+        <ImpactCard icon="target" title="Reduction Goal" value={`${goal.progress}%`} label={`30-day waste rate ${goal.rate}% \u00b7 target \u2264 ${goal.target}%`} accent={C.accent} progress={goal.progress}/>
       </div>
 
       <div className="p-5 rounded-2xl mt-4" style={{background:C.surface,border:`1px solid ${C.border}`}}>
@@ -1110,7 +1119,7 @@ function Analytics({stats}) {
   const {cafeId}=useContext(Ctx);
   const [snapA,setSnapA]=useState(null);
   useEffect(()=>{ sb.rpc("app_snapshot",{p_cafe:cafeId,p_days:parseInt(period)}).then(r=>setSnapA(r.data)); },[period,cafeId]);
-  const A=snapA||{items:[],stats:{},reasons:[],records:0};
+  const A=snapA||{items:[],stats:{},reasons:[],records:0,prev:{},goal:{progress:0,target:5,rate:0}};
   const items=A.items;
   const totalWaste=items.reduce((s,x)=>s+x.wasteKg,0);
   return (
@@ -1118,10 +1127,10 @@ function Analytics({stats}) {
       <SectionTitle eyebrow="Decision Center" title="Reports & Analytics" description="Use historical data to understand patterns, losses and improvement opportunities."
         action={<select value={period} onChange={e=>setPeriod(e.target.value)} className="px-3 py-2 rounded-xl outline-none" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}><option>7 days</option><option>14 days</option><option>30 days</option></select>}/>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <StatCard icon="database" label="Records Analyzed" value={`${A.records||0}`} sub="+84" accent={C.accent}/>
-        <StatCard icon="trash-2" label="Waste This Period" value={`${totalWaste.toFixed(1)} kg`} sub="-18%" accent={C.red}/>
-        <StatCard icon="coins" label="Estimated Loss" value={`${Math.round(A.stats.loss||0).toLocaleString()} ₸`} sub="-14%" accent={C.amber}/>
-        <StatCard icon="target" label="Goal Progress" value="72%" sub="+9%" accent={C.blue}/>
+        <StatCard icon="database" label="Records Analyzed" value={`${A.records||0}`} sub={dlt(A.records,(A.prev||{}).records)} accent={C.accent}/>
+        <StatCard icon="trash-2" label="Waste This Period" value={`${totalWaste.toFixed(1)} kg`} sub={dlt(totalWaste,(A.prev||{}).wasteKg)} accent={C.red}/>
+        <StatCard icon="coins" label="Estimated Loss" value={`${Math.round(A.stats.loss||0).toLocaleString()} ₸`} sub={dlt(A.stats.loss,(A.prev||{}).loss)} accent={C.amber}/>
+        <StatCard icon="target" label="Goal Progress" value={`${(A.goal||{}).progress||0}%`} sub={`target \u2264 ${(A.goal||{}).target||5}% waste`} accent={C.blue}/>
       </div>
       <div className="grid xl:grid-cols-[1.25fr_.75fr] gap-4 mt-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
