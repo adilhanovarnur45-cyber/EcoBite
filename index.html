@@ -160,8 +160,6 @@ const DEMAND = [24, 31, 28, 35, 29, 38, 42, 36, 44, 40, 48, 43, 51, 46];
 const sb=window.supabase.createClient("https://lrdxfvcrfxufwtwkgcab.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyZHhmdmNyZnh1Znd0d2tnY2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDE2MDcsImV4cCI6MjEwODc3NzYwN30.NxwcQgQOy7nwUwgQ30VHvBsGXmz3ahvPOaaIkWVjYpc");
 const Ctx=React.createContext(null);
 const fmt=t=>new Date(t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-const localISODate=(d=new Date())=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
-const prettyDate=(iso,opts={day:"2-digit",month:"short",year:"numeric"})=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",opts);
 const need=r=>{ if(r.error) throw r.error; return r.data; };
 function useQuery(fn,deps){ const [d,setD]=useState([]); const r=()=>fn().then(x=>setD(x||[])).catch(console.error); useEffect(()=>{r()},deps); return [d,r]; }
 
@@ -314,21 +312,6 @@ function Lamp({isOn,onPull,pulling}) {
   );
 }
 
-function formatKzPhone(value) {
-  let digits=String(value||"").replace(/\D/g,"");
-  if(!digits) return "";
-  if(digits.startsWith("8")) digits="7"+digits.slice(1);
-  if(!digits.startsWith("7")) digits="7"+digits;
-  digits=digits.slice(1,11);
-  let out="+7";
-  if(digits.length) out+=" ("+digits.slice(0,3);
-  if(digits.length>=3) out+=")";
-  if(digits.length>3) out+=" "+digits.slice(3,6);
-  if(digits.length>6) out+="-"+digits.slice(6,8);
-  if(digits.length>8) out+="-"+digits.slice(8,10);
-  return out;
-}
-
 function AuthScreen({onAuth,theme,toggleTheme}) {
   const [mode,setMode]=useState("register");
   const [name,setName]=useState("");
@@ -354,7 +337,7 @@ function AuthScreen({onAuth,theme,toggleTheme}) {
   const submit=async(e)=>{
     e.preventDefault();
     if(mode==="register" && !name.trim()) return setError("Please enter your full name.");
-    if(mode==="register" && phone.replace(/\D/g,"").length!==11) return setError("Please enter a complete Kazakhstan phone number: +7 (702) 384-43-XX.");
+    if(mode==="register" && phone.replace(/\D/g,"").length<10) return setError("Please enter a valid phone number (at least 10 digits).");
     if(!email.trim() || !email.includes("@")) return setError("Please enter a valid email address.");
     if(!password.trim() || password.length<5) return setError("Password must be at least 5 characters.");
     setError("");
@@ -428,7 +411,7 @@ function AuthScreen({onAuth,theme,toggleTheme}) {
                 {mode==="register" && (
                   <>
                     <Field label="Full Name" value={name} onChange={setName} placeholder="Arnur Adilhanov" icon="user"/>
-                    <Field label="Phone Number" value={phone} onChange={v=>setPhone(formatKzPhone(v))} placeholder="+7 (702) 384-43-XX" type="tel" icon="phone"/>
+                    <Field label="Phone Number" value={phone} onChange={setPhone} placeholder="+7 777 123 45 67" type="tel" icon="phone"/>
                   </>
                 )}
                 <Field label="Email Address" value={email} onChange={setEmail} placeholder="manager@EcoBite.kz" type="email" icon="mail"/>
@@ -475,7 +458,6 @@ function Field({label,value,onChange,placeholder,type="text",icon}) {
       <div className="relative mt-1.5">
         <div className="absolute left-3 top-1/2 -translate-y-1/2"><Icon name={icon} size={15} color={C.muted}/></div>
         <input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}
-          autoComplete={type==="password"?"current-password":type==="email"?"email":type==="tel"?"tel":"name"}
           className="w-full pl-10 pr-4 py-3 rounded-xl outline-none"
           style={{background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:13}}/>
       </div>
@@ -618,7 +600,7 @@ function MobileNav({active,setActive,role}) {
 }
 
 function TopBar({user,role,onChangeRole,onLogout}) {
-  const {cafes,cafeId,setCafeId,theme,toggleTheme,selectedDate,setDateOpen}=useContext(Ctx);
+  const {cafes,cafeId,setCafeId,theme,toggleTheme}=useContext(Ctx);
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3.5" style={{background:C.bar,backdropFilter:"blur(16px)",borderBottom:`1px solid ${C.border}`}}>
       <div className="lg:hidden"><Logo compact/></div>
@@ -626,8 +608,7 @@ function TopBar({user,role,onChangeRole,onLogout}) {
         <div style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>EcoBite / {role.toUpperCase()}</div>
       </div>
       <div className="flex items-center gap-2.5">
-        <select value={cafeId||""} onChange={e=>setCafeId(Number(e.target.value))} aria-label="Select cafe" className="px-3 py-2 rounded-xl outline-none cursor-pointer max-w-[145px] sm:max-w-none" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}>{cafes.map(c=><option key={c.cafe_id} value={c.cafe_id}>{c.name}</option>)}</select>
-        <button type="button" onClick={()=>setDateOpen(true)} title="Choose report date" className="px-3 py-2 rounded-xl flex items-center gap-2 cursor-pointer hover:opacity-85" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11,whiteSpace:"nowrap"}}><Icon name="calendar-days" size={15} color={C.accent}/><span>{prettyDate(selectedDate,{day:"2-digit",month:"short"})}</span><Icon name="chevron-down" size={13} color={C.muted}/></button>
+        <select value={cafeId||""} onChange={e=>setCafeId(Number(e.target.value))} className="px-3 py-2 rounded-xl outline-none cursor-pointer" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}>{cafes.map(c=><option key={c.cafe_id} value={c.cafe_id}>{c.name}</option>)}</select>
         <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full" style={{background:C.surface,border:`1px solid ${C.border}`,fontSize:10,color:C.muted}}>
           <span className="w-1.5 h-1.5 rounded-full" style={{background:C.accent,boxShadow:`0 0 8px ${C.accent}`}}></span>
           SYSTEM ONLINE
@@ -653,10 +634,7 @@ function TopBar({user,role,onChangeRole,onLogout}) {
 const dlt=(c,p)=>(Number(p)>0)?`${Number(c)>=Number(p)?"+":"\u2212"}${Math.abs((Number(c)-Number(p))/Number(p)*100).toFixed(1)}%`:"\u2014";
 
 function Dashboard({stats,logs,setPage}) {
-  const {snap,selectedDate}=useContext(Ctx);
-  const reportStats=snap.stats||{};
-  const isToday=selectedDate===localISODate();
-  const dateTitle=prettyDate(selectedDate,{day:"numeric",month:"long",year:"numeric"});
+  const {snap}=useContext(Ctx);
   const prev=snap.prev||{};
   const goal=snap.goal||{progress:0,target:5,rate:0};
   const tr=snap.trend||[];
@@ -668,25 +646,15 @@ function Dashboard({stats,logs,setPage}) {
   const top=[...FOOD_ITEMS].sort((a,b)=>b.wasteKg-a.wasteKg)[0]||{name:"—",prepared:0,sold:0};
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow={isToday?"Today":"Historical report"} title="Food Intelligence Dashboard"
-        description={`Daily operating and financial report for ${dateTitle}. All values are for the selected cafe and date.`}
+      <SectionTitle eyebrow="Today" title="Food Intelligence Dashboard"
+        description="One place to see what was prepared, sold, wasted and what should happen next."
         action={<Button icon="plus" onClick={()=>setPage("production")}>Record Food</Button>}/>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
-        <StatCard icon="chef-hat" label="Prepared" value={`${stats.prepared} portions`} sub={dlt(stats.prepared,prev.prepared)} accent={C.accent}/>
-        <StatCard icon="shopping-bag" label="Sold" value={`${stats.sold} portions`} sub={dlt(stats.sold,prev.sold)} accent={C.amber}/>
+        <StatCard icon="chef-hat" label="Prepared Today" value={`${stats.prepared} portions`} sub={dlt(stats.prepared,prev.prepared)} accent={C.accent}/>
+        <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold} portions`} sub={dlt(stats.sold,prev.sold)} accent={C.amber}/>
         <StatCard icon="trash-2" label="Food Waste" value={`${stats.wasteKg.toFixed(1)} kg`} sub={dlt(stats.wasteKg,prev.wasteKg)} accent={C.red} onClick={()=>setPage("waste")}/>
-        <StatCard icon="trending-down" label="Waste Rate" value={`${stats.wasteRate}%`} sub="target ≤ 5%" accent={C.blue}/>
-      </div>
-
-      <div className="mt-4 mb-1 flex items-center justify-between gap-2"><div style={{fontFamily:C.heading,fontSize:14,fontWeight:700}}>Daily financial summary</div><span style={{fontSize:10,color:C.muted}}>{dateTitle}</span></div>
-      <div className="grid grid-cols-2 xl:grid-cols-3 gap-3.5">
-        <StatCard icon="wallet" label="Gross profit (estimated)" value={`${Math.round(reportStats.profit||0).toLocaleString()} ₸`} sub="Sales revenue − ingredient cost" accent={C.accent}/>
-        <StatCard icon="shopping-cart" label="Sales revenue" value={`${Math.round(reportStats.revenue||0).toLocaleString()} ₸`} sub={`${stats.sold} portions sold`} accent={C.blue}/>
-        <StatCard icon="package" label="Ingredient cost" value={`${Math.round(reportStats.productCost||0).toLocaleString()} ₸`} sub="Cost of prepared portions" accent={C.amber}/>
-        <StatCard icon="alert-circle" label="Food waste cost (estimate)" value={`${Math.round(reportStats.loss||0).toLocaleString()} ₸`} sub="Unsold portions × unit cost" accent={C.red}/>
-        <StatCard icon="trending-up" label="Potential sales not realized" value={`${Math.round(reportStats.potentialRevenue||0).toLocaleString()} ₸`} sub={`${reportStats.unsoldPortions||0} unsold portions × menu price`} accent={C.purple}/>
-        <StatCard icon="calendar-clock" label="Expired / expiring stock" value={`${(reportStats.expiredStockItems||0)+(reportStats.expiringTodayItems||0)} items`} sub={`${reportStats.expiredStockItems||0} expired · ${reportStats.expiringTodayItems||0} expire today · current stock`} accent={C.red}/>
+        <StatCard icon="trending-down" label="Waste Rate" value={`${stats.wasteRate}%`} sub="target < 10%" accent={C.blue}/>
       </div>
 
       <div className="grid xl:grid-cols-[1.45fr_.75fr] gap-4 mt-4">
@@ -705,13 +673,13 @@ function Dashboard({stats,logs,setPage}) {
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:"rgba(143,209,79,.1)"}}><Icon name="brain-circuit" size={16} color={C.accent}/></div>
             <div>
-              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:14}}>{isToday?"Today’s Smart Insight":"Selected Day Insight"}</div>
+              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:14}}>Today's Smart Insight</div>
               <div style={{fontSize:10,color:C.muted}}>Based on recent records</div>
             </div>
           </div>
           <div className="mt-5 p-4 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}>
             <div style={{fontSize:13,lineHeight:1.65}}>
-              <b style={{color:C.accent}}>{top.name}</b> has the highest recorded waste on this date. The system suggests preparing <b>{Math.round(top.sold*1.08)} portions</b> tomorrow instead of {top.prepared}.
+              <b style={{color:C.accent}}>{top.name}</b> has the highest waste today. The system suggests preparing <b>{Math.round(top.sold*1.08)} portions</b> tomorrow instead of {top.prepared}.
             </div>
             <div className="flex items-center gap-2 mt-4" style={{fontSize:10.5,color:C.muted}}>
               <Icon name="sparkles" size={13} color={C.accent}/> Estimated reduction: <b style={{color:C.accent}}>~{Math.max(0,(top.prepared-Math.round(top.sold*1.08))*((stats.preparedKg||0)/Math.max(stats.prepared||1,1))).toFixed(1)} kg waste/day</b>
@@ -722,7 +690,7 @@ function Dashboard({stats,logs,setPage}) {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4 mt-4">
-        <ImpactCard icon="coins" title="Food Waste Cost (Estimate)" value={`${Math.round(reportStats.loss||0).toLocaleString()} ₸`} label="unsold portions × item cost; portion-based estimate" accent={C.amber}/>
+        <ImpactCard icon="coins" title="Financial Impact" value={`${Math.round((snap.stats&&snap.stats.loss)||0).toLocaleString()} ₸`} label="estimated daily food cost lost" accent={C.amber}/>
         <ImpactCard icon="cloud-off" title="Environmental Impact" value={`${(stats.wasteKg*2.4).toFixed(1)} kg CO₂e`} label="illustrative avoided footprint" accent={C.blue}/>
         <ImpactCard icon="target" title="Reduction Goal" value={`${goal.progress}%`} label={`30-day waste rate ${goal.rate}% \u00b7 target \u2264 ${goal.target}%`} accent={C.accent} progress={goal.progress}/>
       </div>
@@ -763,7 +731,7 @@ function Dashboard({stats,logs,setPage}) {
           </div>
         </div>
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center justify-between"><div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Menu Performance Matrix</div><div style={{fontSize:11,color:C.muted,marginTop:3}}>Sales vs waste — decide what to keep, optimize or reduce</div></div><span className="px-2 py-1 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:9}}>{FOOD_ITEMS.length} items</span></div>
+          <div className="flex items-center justify-between"><div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Menu Performance Matrix</div><div style={{fontSize:11,color:C.muted,marginTop:3}}>Sales vs waste — decide what to keep, optimize or reduce</div></div><span className="px-2 py-1 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:9}}>15 items</span></div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
             {[["Keep","High sales · Low waste",C.accent,"check-circle"],["Optimize","High sales · High waste",C.amber,"sliders-horizontal"],["Review","Low sales · Low waste",C.blue,"search"],["Reduce","Low sales · High waste",C.red,"arrow-down-right"]].map(([t,d,c,ic])=><div key={t} className="p-3 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}><Icon name={ic} size={15} color={c}/><div style={{fontSize:10.5,fontWeight:700,marginTop:7}}>{t}</div><div style={{fontSize:8.5,color:C.muted,lineHeight:1.4,marginTop:2}}>{d}</div></div>)}
           </div>
@@ -776,36 +744,16 @@ function Dashboard({stats,logs,setPage}) {
 
 function MiniChart() {
   const {snap}=useContext(Ctx);
-  const values=snap.trend&&snap.trend.length?snap.trend.map(v=>Number(v)||0):Array(14).fill(0);
+  const values=snap.trend&&snap.trend.length?snap.trend:[0];
   const max=Math.max(...values,1);
-  const [selected,setSelected]=useState(values.length-1);
-  const dates=values.map((_,i)=>{
-    const end=snap.period?.to?new Date(snap.period.to+"T12:00:00"):new Date();
-    end.setHours(12,0,0,0); end.setDate(end.getDate()-(values.length-1-i));
-    return end;
-  });
-  const value=values[Math.min(selected,values.length-1)]||0;
-  const previous=selected>0?values[selected-1]:null;
-  const change=previous!==null&&previous>0?((value-previous)/previous*100):null;
-  const dateLabel=dates[Math.min(selected,dates.length-1)]?.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})||"";
   return (
-    <div>
-      <div className="h-44 flex items-end gap-1.5 sm:gap-2" role="group" aria-label="Daily food waste chart">
-        {values.map((v,i)=>{
-          const active=i===selected;
-          return <button key={i} type="button" onClick={()=>setSelected(i)} title={`${dates[i].toLocaleDateString()} · ${v.toFixed(1)} kg`}
-            aria-label={`${dates[i].toLocaleDateString()}, ${v.toFixed(1)} kilograms of waste`}
-            className="flex-1 h-full min-w-0 flex flex-col justify-end items-center gap-2 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2"
-            style={{'--tw-ring-color':C.accent,'--tw-ring-offset-color':C.surface}}>
-            <span className="w-full max-w-8 rounded-t-lg chart-bar block" style={{height:`${Math.max(v>0?3:0,v/max*82)}%`,background:active?C.accent:"rgba(143,209,79,.28)",outline:active?`2px solid ${C.accent}`:"none",outlineOffset:1}}></span>
-            <span style={{fontSize:8,color:active?C.text:C.muted,fontWeight:active?700:400}}>{i===values.length-1?"Today":dates[i].toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
-          </button>;
-        })}
-      </div>
-      <div className="mt-3 px-3 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2" style={{background:C.raised,border:`1px solid ${C.border}`}} aria-live="polite">
-        <div><div style={{fontSize:9,color:C.muted}}>{dateLabel}</div><div style={{fontFamily:C.mono,fontSize:16,fontWeight:700,color:C.text}}>{value.toFixed(1)} kg <span style={{fontFamily:C.body,fontSize:10,fontWeight:500,color:C.muted}}>food waste</span></div></div>
-        <div className="text-right"><div style={{fontSize:9,color:C.muted}}>vs previous day</div><div style={{fontFamily:C.mono,fontSize:12,fontWeight:700,color:change===null?C.muted:change<=0?C.accent:C.red}}>{change===null?"No previous baseline":`${change>0?"+":""}${change.toFixed(1)}%`}</div></div>
-      </div>
+    <div className="h-44 flex items-end gap-2">
+      {values.map((v,i)=>(
+        <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
+          <div className="w-full max-w-8 rounded-t-lg chart-bar" style={{height:`${v/max*82}%`,background:i===values.length-1?C.accent:"rgba(143,209,79,.28)"}}></div>
+          <span style={{fontSize:8,color:C.muted}}>{i===13?"Today":`D${i+1}`}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -909,7 +857,7 @@ function Sales({stats,setStats,toast}) {
     <div className="page-enter">
       <SectionTitle eyebrow="Operations" title="Sales Tracking" description="Compare actual sales with production to identify unsold and overproduced food."/>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 mb-4">
-        <StatCard icon="shopping-bag" label="Sold" value={`${stats.sold}`} accent={C.accent}/>
+        <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold}`} accent={C.accent}/>
         <StatCard icon="coins" label="Revenue" value={`${(stats.revenue||0).toLocaleString()} ₸`} accent={C.amber}/>
         <StatCard icon="package-x" label="Unsold Portions" value={`${Math.max(0,stats.prepared-stats.sold)}`} accent={C.red}/>
         <StatCard icon="percent" label="Sell-through" value={`${Math.min(100,Math.round(stats.sold/Math.max(1,stats.prepared)*100))}%`} accent={C.blue}/>
@@ -1168,30 +1116,16 @@ function Environment({stats}) {
 
 function Analytics({stats}) {
   const [period,setPeriod]=useState("14 days");
-  const {cafeId,selectedDate}=useContext(Ctx);
+  const {cafeId}=useContext(Ctx);
   const [snapA,setSnapA]=useState(null);
-  const [loading,setLoading]=useState(true);
-  const [loadError,setLoadError]=useState("");
-  useEffect(()=>{
-    let active=true;
-    setLoading(true); setLoadError("");
-    sb.rpc("app_snapshot_for_date",{p_cafe:cafeId,p_days:parseInt(period,10),p_as_of:selectedDate})
-      .then(r=>{if(!active)return;if(r.error)throw r.error;setSnapA(r.data);})
-      .catch(e=>{if(active)setLoadError(e.message||"Could not load analytics.");})
-      .finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[period,cafeId,selectedDate]);
-  const A=snapA||{items:[],stats:{},reasons:[],records:0,prev:{},goal:{progress:0,target:5,rate:0},period:null};
+  useEffect(()=>{ sb.rpc("app_snapshot",{p_cafe:cafeId,p_days:parseInt(period)}).then(r=>setSnapA(r.data)); },[period,cafeId]);
+  const A=snapA||{items:[],stats:{},reasons:[],records:0,prev:{},goal:{progress:0,target:5,rate:0}};
   const items=A.items;
   const totalWaste=items.reduce((s,x)=>s+x.wasteKg,0);
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Decision Center" title="Reports & Analytics" description={`Historical performance for ${prettyDate(selectedDate)}. Compare this cafe across different dates.`}
+      <SectionTitle eyebrow="Decision Center" title="Reports & Analytics" description="Use historical data to understand patterns, losses and improvement opportunities."
         action={<select value={period} onChange={e=>setPeriod(e.target.value)} className="px-3 py-2 rounded-xl outline-none" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}><option>7 days</option><option>14 days</option><option>30 days</option></select>}/>
-      <div className="mb-3" style={{fontSize:10,color:C.muted}}>Selected report date: <strong style={{color:C.text}}>{prettyDate(selectedDate)}</strong> · {selectedDate===localISODate()?"Today":"Historical report"}</div>
-      {A.period && <div className="mb-3" style={{fontSize:10,color:C.muted}}>Calendar period: {new Date(A.period.from+"T12:00:00").toLocaleDateString("en-GB")} – {new Date(A.period.to+"T12:00:00").toLocaleDateString("en-GB")} · {A.period.timezone}</div>}
-      {loadError && <div className="mb-3 p-3 rounded-xl" style={{background:"rgba(226,88,79,.08)",border:`1px solid ${C.red}40`,color:C.red,fontSize:11}}>{loadError}</div>}
-      {loading && <div className="mb-3" style={{fontSize:10,color:C.muted}}>Updating report…</div>}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <StatCard icon="database" label="Records Analyzed" value={`${A.records||0}`} sub={dlt(A.records,(A.prev||{}).records)} accent={C.accent}/>
         <StatCard icon="trash-2" label="Waste This Period" value={`${totalWaste.toFixed(1)} kg`} sub={dlt(totalWaste,(A.prev||{}).wasteKg)} accent={C.red}/>
@@ -1226,23 +1160,6 @@ function Donut({parts=[]}) {
 }
 function Insight({title,text,icon}) {
   return <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}><Icon name={icon} size={18} color={C.accent}/><div className="mt-3" style={{fontFamily:C.heading,fontSize:12.5,fontWeight:600}}>{title}</div><p className="mt-2" style={{fontSize:10.5,color:C.muted,lineHeight:1.65}}>{text}</p></div>;
-}
-
-function DatePickerModal({value,onChange,onClose}) {
-  const [draft,setDraft]=useState(value);
-  useEffect(()=>setDraft(value),[value]);
-  const shift=(days)=>{const d=new Date(draft+"T12:00:00");d.setDate(d.getDate()+days);setDraft(localISODate(d));};
-  const today=localISODate();
-  return <div className="fixed inset-0 z-[90] flex items-center justify-center p-4" style={{background:"rgba(5,12,7,.42)",backdropFilter:"blur(5px)"}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <div role="dialog" aria-modal="true" aria-labelledby="date-modal-title" className="w-full max-w-[390px] rounded-3xl p-5 sm:p-6 page-enter" style={{background:C.surface,border:`1px solid ${C.border}`,boxShadow:"0 28px 90px rgba(0,0,0,.28)"}}>
-      <div className="flex items-start justify-between gap-3 mb-5"><div><div className="flex items-center gap-2" style={{color:C.accent,fontSize:9,fontFamily:C.mono,letterSpacing:1.4}}><Icon name="calendar-days" size={14}/> REPORT DATE</div><h2 id="date-modal-title" className="mt-2" style={{fontFamily:C.heading,fontSize:20,fontWeight:700,color:C.text}}>Choose a day</h2><p className="mt-1" style={{fontSize:11,color:C.muted}}>View this cafe's real records for a selected date.</p></div><button onClick={onClose} aria-label="Close date picker" className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:C.raised,color:C.muted}}><Icon name="x" size={17}/></button></div>
-      <div className="rounded-2xl p-3 mb-3" style={{background:C.raised,border:`1px solid ${C.border}`}}><div className="flex items-center justify-between mb-3"><button onClick={()=>shift(-1)} className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:C.surface,color:C.text}}><Icon name="chevron-left"/></button><div className="text-center"><div style={{fontSize:9,color:C.muted}}>SELECTED DATE</div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:700,color:C.text}}>{prettyDate(draft,{day:"numeric",month:"long",year:"numeric"})}</div></div><button onClick={()=>shift(1)} disabled={draft>=today} className="w-9 h-9 rounded-xl flex items-center justify-center disabled:opacity-30" style={{background:C.surface,color:C.text}}><Icon name="chevron-right"/></button></div>
-        <input aria-label="Select report date" type="date" value={draft} max={today} onChange={e=>setDraft(e.target.value)} className="w-full rounded-xl px-3 py-3 outline-none" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,colorScheme: C.bg==="#07100B"?"dark":"light"}}/>
-      </div>
-      <div className="grid grid-cols-3 gap-2 mb-5">{[{label:"Yesterday",days:1},{label:"3 days ago",days:3},{label:"7 days ago",days:7}].map(x=>{const d=new Date();d.setDate(d.getDate()-x.days);const iso=localISODate(d);return <button key={x.label} onClick={()=>setDraft(iso)} className="rounded-xl py-2.5" style={{background:draft===iso?"rgba(143,209,79,.14)":C.raised,border:`1px solid ${draft===iso?C.accent:C.border}`,color:C.text,fontSize:10}}>{x.label}</button>})}</div>
-      <div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={onClose}>Cancel</Button><Button className="flex-1" icon="check" disabled={!draft||draft>today} onClick={()=>{onChange(draft);onClose();}}>Apply date</Button></div>
-    </div>
-  </div>;
 }
 
 /* ---------------- ADMIN ---------------- */
@@ -1294,21 +1211,18 @@ function App() {
   const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("eb-theme")||"light"}catch(e){return "light"}});
   Object.assign(C,THEMES[theme]||THEMES.light);
   const toggleTheme=()=>setTheme(t=>{const n=t==="dark"?"light":"dark";try{localStorage.setItem("eb-theme",n)}catch(e){}return n});
-  const [savedSession]=useState(()=>{try{return JSON.parse(localStorage.getItem("eb-session")||"null")}catch(e){return null}});
-  const [authed,setAuthed]=useState(!!savedSession?.user);
-  const [user,setUser]=useState(savedSession?.user||null);
-  const [role,setRole]=useState(savedSession?.role||null);
-  const [page,setPage]=useState(savedSession?.page||"dashboard");
+  const [authed,setAuthed]=useState(false);
+  const [user,setUser]=useState(null);
+  const [role,setRole]=useState(null);
+  const [page,setPage]=useState("dashboard");
   const [toastMsg,setToastMsg]=useState("");
   const [cafes,setCafes]=useState([]);
-  const [cafeId,setCafeId]=useState(savedSession?.cafeId||null);
-  const [selectedDate,setSelectedDate]=useState(savedSession?.selectedDate||localISODate());
-  const [dateOpen,setDateOpen]=useState(false);
+  const [cafeId,setCafeId]=useState(null);
   const [snap,setSnap]=useState({items:[],stats:{},trend:[],reasons:[],records:0,cafe:null});
   const setStats=()=>{};
   const reload=async()=>{
     if(!cafeId) return;
-    const r=await sb.rpc("app_snapshot_for_date",{p_cafe:cafeId,p_days:1,p_as_of:selectedDate});
+    const r=await sb.rpc("app_snapshot",{p_cafe:cafeId,p_days:1});
     if(r.error) return toast(r.error.message);
     setSnap({...r.data,cafe:cafeId});
   };
@@ -1317,18 +1231,14 @@ function App() {
     sb.from("cafes").select("cafe_id,name").order("cafe_id").then(r=>{
       const l=r.data||[]; setCafes(l);
       const d=l.find(c=>c.name==="EcoBite Canteen")||l[0];
-      setCafeId(current=>l.some(c=>c.cafe_id===Number(current))?Number(current):(d?.cafe_id??null));
+      if(d) setCafeId(c=>c||d.cafe_id);
     });
   },[authed]);
-  useEffect(()=>{ reload(); },[cafeId,selectedDate]);
-  useEffect(()=>{
-    if(!user) return;
-    try{localStorage.setItem("eb-session",JSON.stringify({user,role,page,cafeId,selectedDate}));}catch(e){console.warn("Could not persist EcoBite workspace",e);}
-  },[user,role,page,cafeId,selectedDate]);
+  useEffect(()=>{ reload(); },[cafeId]);
   const ss=snap.stats||{};
   const stats={prepared:ss.prepared||0,sold:ss.sold||0,wasteKg:ss.wasteKg||0,preparedKg:ss.preparedKg||0,revenue:ss.revenue||0,wasteRate:ss.preparedKg?Number((ss.wasteKg/ss.preparedKg*100).toFixed(1)):0};
   FOOD_ITEMS=snap.items||[];
-  const ctx={cafes,cafeId,setCafeId,user,reload,snap,theme,toggleTheme,selectedDate,setSelectedDate,setDateOpen};
+  const ctx={cafes,cafeId,setCafeId,user,reload,snap,theme,toggleTheme};
   const [logs,setLogs]=useState(INITIAL_LOGS);
 
   const toast=(msg)=>{
@@ -1350,10 +1260,10 @@ function App() {
   },[role]);
 
   if(!authed) return <AuthScreen theme={theme} toggleTheme={toggleTheme} onAuth={u=>{setUser(u);setAuthed(true)}}/>;
-  if(!role) return <RoleSelect theme={theme} toggleTheme={toggleTheme} user={user} onPick={r=>{if(r==="admin" && user.role!=="admin") return; setRole(r);setPage("dashboard");}}/>;
+  if(!role) return <RoleSelect theme={theme} toggleTheme={toggleTheme} user={user} onPick={r=>{if(r==="admin" && user.role!=="admin") return; setRole(r);setPage("dashboard");if(user.role!=="admin") sb.from("users").update({role:r}).eq("user_id",user.user_id).then(()=>{})}}/>;
 
-  const logout=()=>{try{localStorage.removeItem("eb-session");}catch(e){} setAuthed(false);setRole(null);setUser(null);setCafeId(null);setPage("dashboard");};
-  const changeRole=()=>{setRole(null);setPage("dashboard");};
+  const logout=()=>{setAuthed(false);setRole(null);setUser(null);};
+  const changeRole=()=>setRole(null);
 
   const renderPage=()=>{
     if(page==="dashboard") return <Dashboard stats={stats} logs={logs} setPage={setPage}/>;
@@ -1376,7 +1286,6 @@ function App() {
         <main className="px-4 sm:px-6 py-6 pb-24 lg:pb-8 max-w-[1450px] mx-auto" key={snap.cafe}>{snap.cafe===cafeId&&cafeId?renderPage():<div style={{color:C.muted,fontSize:13}}>Loading data from Supabase…</div>}</main>
       </div>
       <MobileNav active={page} setActive={setPage} role={role}/>
-      {dateOpen && <DatePickerModal value={selectedDate} onChange={setSelectedDate} onClose={()=>setDateOpen(false)}/>}
 
       {toastMsg && <div className="fixed right-4 bottom-20 lg:bottom-6 z-[80] toast px-4 py-3 rounded-xl flex items-center gap-2" style={{background:C.raised,border:`1px solid ${C.accentDim}`,boxShadow:"0 15px 50px rgba(0,0,0,.35)",fontSize:11.5}}><Icon name="check-circle-2" size={16} color={C.accent}/>{toastMsg}</div>}
     </div></Ctx.Provider>
