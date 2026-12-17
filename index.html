@@ -1,14 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>EcoBite — Smart Food Waste Reduction Platform</title>
+  <meta name="description" content="EcoBite помогает кафе учитывать производство, продажи и пищевые отходы, чтобы принимать более обоснованные решения на кухне."/>
+  <meta property="og:title" content="EcoBite — меньше отходов на кухне"/>
+  <meta property="og:description" content="Учитывайте производство, продажи и списания в одном рабочем пространстве."/>
+  <meta property="og:type" content="website"/>
+  <title>EcoBite — управление пищевыми отходами</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -20,28 +24,24 @@
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg, #E9EDE1);
+      background: var(--bg, #f5f6f3);
       color: var(--text, #1E2A20);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Onest', sans-serif;
       transition: background-color .3s ease, color .3s ease;
     }
     button, input, select { font: inherit; }
-    ::selection { background: #8FD14F; color: #07100B; }
+    ::selection { background: #356b4d; color: #ffffff; }
+
+    button, input, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--workspace-focus, rgba(53,107,77,.35));
+      outline-offset: 2px;
+    }
 
     .glass {
       background: var(--glass, rgba(244,246,238,.88));
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-    }
-
-    .lamp-glow {
-      box-shadow:
-        0 0 35px rgba(143,209,79,.45),
-        0 0 90px rgba(143,209,79,.20);
-    }
-
-    .lamp-off {
-      box-shadow: 0 0 0 rgba(143,209,79,0);
     }
 
     .ambient {
@@ -57,12 +57,6 @@
       0%,100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
     }
-
-    .pull-string {
-      transform-origin: top center;
-      transition: transform .18s ease;
-    }
-    .pull-string.pulling { transform: rotate(8deg); }
 
     .fade-up {
       animation: fadeUp .6s ease both;
@@ -90,28 +84,356 @@
       transition: all .25s ease;
     }
 
-    .soft-grid {
-      background-image:
-        linear-gradient(rgba(143,209,79,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(143,209,79,.035) 1px, transparent 1px);
-      background-size: 38px 38px;
-    }
-
-    .darken {
-      animation: darken .55s ease;
-    }
-    @keyframes darken {
-      0% { filter: brightness(1); }
-      45% { filter: brightness(.22); }
-      100% { filter: brightness(1); }
-    }
-
     .toast {
       animation: toastIn .3s ease both;
     }
     @keyframes toastIn {
       from { opacity:0; transform:translateY(12px); }
       to { opacity:1; transform:translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    .landing {
+      --landing-ink: #17231d;
+      --landing-muted: #59665f;
+      --landing-green: #356b4d;
+      --landing-line: #dce2dc;
+      --landing-paper: #f5f6f3;
+      --landing-panel: #ecefea;
+      color: var(--landing-ink);
+      background: var(--landing-paper);
+      font-family: 'Onest', sans-serif;
+      overflow: clip;
+    }
+    .landing-shell { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+    .landing-header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(245,246,243,.88);
+      border-bottom: 1px solid rgba(220,226,220,.8);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .landing-nav { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .landing-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--landing-ink); font-weight: 700; font-size: 19px; letter-spacing: -.5px; }
+    .landing-brand-mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--landing-green); color: white; }
+    .landing-links { display: flex; align-items: center; gap: clamp(18px, 3vw, 40px); margin-inline: auto; }
+    .landing-links a, .landing-footer a { color: var(--landing-muted); text-decoration: none; transition: color .18s ease; }
+    .landing-links a { font-size: 12px; }
+    .landing-links a:hover, .landing-footer a:hover { color: var(--landing-ink); }
+    .landing-actions { display: flex; align-items: center; gap: 10px; }
+    .landing-lang { border: 0; background: transparent; color: var(--landing-muted); padding: 8px 4px; font-size: 12px; cursor: pointer; }
+    .landing-button {
+      min-height: 42px; border-radius: 999px; padding: 0 18px; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .landing-button:hover { transform: translateY(-1px); }
+    .landing-button-primary { background: var(--landing-green); color: white; }
+    .landing-button-primary:hover { background: #28573d; }
+    .landing-button-secondary { background: transparent; color: var(--landing-ink); border-color: #cbd4cc; }
+    .landing-button-secondary:hover { background: white; border-color: #aab8ad; }
+    .landing-menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--landing-line); border-radius: 50%; background: transparent; color: var(--landing-ink); align-items: center; justify-content: center; cursor: pointer; }
+    .landing-hero { padding: clamp(76px, 10vw, 132px) 0 72px; text-align: center; }
+    .landing-eyebrow { color: var(--landing-green); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .landing-title { max-width: 930px; margin: 18px auto 0; font-family: 'Literata', Georgia, serif; font-size: clamp(42px, 7.3vw, 88px); line-height: 1.02; letter-spacing: -.025em; font-weight: 600; }
+    .landing-lead { max-width: 620px; margin: 24px auto 0; color: var(--landing-muted); font-size: clamp(15px, 1.6vw, 18px); line-height: 1.65; }
+    .landing-hero-actions { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 30px; }
+    .landing-preview-wrap { max-width: 1000px; margin: 68px auto 0; position: relative; }
+    .landing-orbit { position: absolute; width: 320px; height: 320px; border-radius: 50%; background: #dbe6dd; filter: blur(1px); left: -90px; top: 30px; z-index: 0; }
+    .landing-preview {
+      position: relative; z-index: 1; overflow: hidden; text-align: left; border: 1px solid #dfe4df;
+      border-radius: 24px; background: rgba(255,255,255,.92);
+      box-shadow: 0 34px 90px rgba(27,48,36,.12);
+    }
+    .landing-preview-top { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid #e8ece8; font-size: 12px; color: var(--landing-muted); }
+    .landing-preview-label { border-radius: 999px; background: #eef3ee; color: var(--landing-green); padding: 6px 10px; font-size: 10px; font-weight: 600; }
+    .landing-preview-body { display: grid; grid-template-columns: 1fr .85fr; gap: 24px; padding: clamp(20px, 4vw, 38px); }
+    .landing-preview-heading { font-family: 'Literata', Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+    .landing-preview-sub { margin-top: 5px; color: var(--landing-muted); font-size: 11px; }
+    .landing-preview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; }
+    .landing-preview-stat { border-radius: 14px; padding: 14px 12px; background: #f5f7f4; }
+    .landing-preview-stat span { display: block; color: var(--landing-muted); font-size: 10px; }
+    .landing-preview-stat strong { display: block; margin-top: 9px; color: #a8b5aa; font-family: 'Onest', sans-serif; font-size: 24px; font-weight: 500; }
+    .landing-preview-chart { min-height: 190px; padding: 18px; border-radius: 16px; background: #f5f7f4; display: flex; flex-direction: column; justify-content: space-between; }
+    .landing-preview-chart-title { color: var(--landing-muted); font-size: 10px; }
+    .landing-bars { height: 118px; display: flex; align-items: end; gap: 8px; border-bottom: 1px solid #dbe2dc; }
+    .landing-bars i { flex: 1; min-width: 8px; border-radius: 6px 6px 0 0; background: #c6d6c9; }
+    .landing-bars i:nth-child(3n) { background: #7ea889; }
+    .landing-preview-caption { margin: 0; padding: 12px 22px; border-top: 1px solid #e8ece8; color: #77837b; font-size: 10px; text-align: center; }
+    .landing-section { padding: clamp(76px, 10vw, 124px) 0; border-top: 1px solid var(--landing-line); }
+    .landing-section-heading { max-width: 760px; margin: 0 auto 46px; text-align: center; }
+    .landing-section-title { margin: 12px 0 0; font-family: 'Literata', Georgia, serif; font-size: clamp(32px, 5vw, 58px); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; }
+    .landing-section-copy { max-width: 600px; margin: 17px auto 0; color: var(--landing-muted); font-size: 15px; line-height: 1.7; }
+    .landing-feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .landing-feature { min-height: 250px; padding: 28px; border-radius: 20px; background: #ecefea; display: flex; flex-direction: column; justify-content: space-between; }
+    .landing-feature-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: white; color: var(--landing-green); }
+    .landing-feature h3 { margin: 28px 0 8px; font-family: 'Literata', Georgia, serif; font-size: 20px; letter-spacing: -.015em; font-weight: 600; }
+    .landing-feature p { margin: 0; max-width: 330px; color: var(--landing-muted); font-size: 13px; line-height: 1.65; }
+    .landing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
+    .landing-step { padding-top: 18px; border-top: 1px solid #cbd4cc; }
+    .landing-step-number { color: var(--landing-green); font-family: 'Onest', sans-serif; font-size: 13px; }
+    .landing-step h3 { margin: 30px 0 8px; font-family: 'Literata', Georgia, serif; font-size: 23px; letter-spacing: -.015em; font-weight: 600; }
+    .landing-step p { max-width: 330px; color: var(--landing-muted); font-size: 13px; line-height: 1.7; }
+    .landing-audience { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .landing-audience-card { min-height: 330px; padding: clamp(26px, 4vw, 48px); border-radius: 22px; background: #e9eee9; display: flex; flex-direction: column; justify-content: space-between; }
+    .landing-audience-card-dark { background: #1d2b23; color: #f3f5f1; }
+    .landing-audience-card-dark p { color: #b7c4ba; }
+    .landing-audience-card h3 { max-width: 410px; margin: 18px 0 10px; font-family: 'Literata', Georgia, serif; font-size: clamp(27px, 3.5vw, 42px); line-height: 1.12; letter-spacing: -.02em; font-weight: 600; }
+    .landing-audience-card p { max-width: 430px; margin: 0; color: var(--landing-muted); font-size: 14px; line-height: 1.7; }
+    .landing-audience-card .landing-button { align-self: flex-start; margin-top: 28px; }
+    .landing-cta { padding: clamp(60px, 9vw, 100px) 24px; border-radius: 24px; background: #e8eee8; text-align: center; }
+    .landing-cta h2 { max-width: 720px; margin: 0 auto; font-family: 'Literata', Georgia, serif; font-size: clamp(34px, 6vw, 64px); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; }
+    .landing-cta p { max-width: 510px; margin: 18px auto 26px; color: var(--landing-muted); font-size: 14px; line-height: 1.7; }
+    .landing-footer { margin-top: 80px; padding: 36px 0 24px; border-top: 1px solid var(--landing-line); }
+    .landing-footer-top { display: flex; justify-content: space-between; gap: 36px; padding-bottom: 32px; }
+    .landing-footer-note { max-width: 440px; margin-top: 13px; color: var(--landing-muted); font-size: 11px; line-height: 1.7; }
+    .landing-footer-links { display: flex; flex-wrap: wrap; align-content: start; gap: 20px 28px; font-size: 12px; }
+    .landing-footer-bottom { display: flex; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--landing-line); color: #78827b; font-size: 10px; }
+    .landing-mobile-menu { display: none; }
+    .auth-page { min-height: 100vh; color: #17231d; background: #f5f6f3; }
+    .auth-header { min-height: 66px; border-bottom: 1px solid #dce2dc; }
+    .auth-header-inner { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .auth-header-actions { display: flex; align-items: center; gap: 14px; }
+    .auth-back { border: 0; background: transparent; color: #59665f; padding: 8px 0; font-size: 12px; text-decoration: none; cursor: pointer; }
+    .auth-main { min-height: calc(100vh - 66px); display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(40px, 8vw, 112px); padding-top: 54px; padding-bottom: 64px; }
+    .auth-story { max-width: 610px; }
+    .auth-story h1 { margin: 18px 0 0; font-family: 'Literata', Georgia, serif; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.06; letter-spacing: -.025em; font-weight: 600; }
+    .auth-story p { max-width: 500px; margin: 22px 0 0; color: #59665f; font-size: 16px; line-height: 1.7; }
+    .auth-story-note { display: flex; align-items: center; gap: 10px; margin-top: 34px; color: #59665f; font-size: 12px; }
+    .auth-story-note-icon { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: #e5ece6; color: #356b4d; }
+    .auth-form-wrap { width: 100%; max-width: 460px; justify-self: end; }
+    .auth-form-card { padding: clamp(26px, 4vw, 40px); border: 1px solid #dce2dc; border-radius: 22px; background: #fff; box-shadow: 0 22px 64px rgba(27,48,36,.07); }
+    .auth-form-card h2 { margin: 0; font-family: 'Literata', Georgia, serif; font-size: 27px; letter-spacing: -.015em; font-weight: 600; }
+    .auth-form-lead { margin: 8px 0 26px; color: #59665f; font-size: 13px; line-height: 1.6; }
+    .auth-form-fields { display: flex; flex-direction: column; gap: 17px; }
+    .auth-page .auth-field-label { color: #46534b !important; font-size: 12px !important; }
+    .auth-page .auth-field-icon { color: #758179 !important; }
+    .auth-page .auth-field-icon svg { color: #758179 !important; }
+    .auth-page .auth-field-input { min-height: 48px; background: #fff !important; border: 1px solid #d4ddd5 !important; color: #17231d !important; border-radius: 12px !important; }
+    .auth-page .auth-field-input::placeholder { color: #87928a; }
+    .auth-field-prefix { color: #59665f; font-size: 14px; pointer-events: none; }
+    .auth-password-toggle { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #758179; cursor: pointer; }
+    .auth-password-toggle:hover { background: #eef2ee; color: #356b4d; }
+    .auth-submit { width: 100%; min-height: 46px; border: 0; border-radius: 999px; background: #356b4d; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+    .auth-submit:hover:not(:disabled) { background: #28573d; transform: translateY(-1px); }
+    .auth-submit:disabled { opacity: .55; cursor: wait; }
+    .auth-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; color: #78827b; font-size: 10px; }
+    .auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: #e0e5e0; }
+    .auth-switch { width: 100%; border: 0; background: none; color: #59665f; text-align: center; font-size: 12px; cursor: pointer; }
+    .auth-switch strong { color: #356b4d; }
+    .auth-error { padding: 11px 13px; border: 1px solid #edc3bd; border-radius: 12px; background: #fff5f3; color: #a63d32; font-size: 12px; line-height: 1.5; }
+    .workspace-app {
+      min-height: 100vh;
+      color: var(--workspace-text, #17231d);
+      background: var(--workspace-bg, #f5f6f3);
+      font-family: 'Onest', sans-serif;
+      transition: background-color .24s ease, color .24s ease;
+    }
+    .workspace-app aside {
+      background: var(--workspace-bg, #f5f6f3) !important;
+      border-color: var(--workspace-border, #dce2dc) !important;
+    }
+    .workspace-app header.workspace-topbar {
+      background: var(--workspace-bar, rgba(245,246,243,.9)) !important;
+      border-color: var(--workspace-border, #dce2dc) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .workspace-app .p-5.rounded-2xl,
+    .workspace-app .p-6.rounded-2xl {
+      border-radius: 20px;
+      box-shadow: var(--workspace-card-shadow, 0 10px 30px rgba(27,48,36,.045));
+    }
+    .workspace-app .workspace-page-heading {
+      margin-top: 8px;
+      font-size: clamp(30px, 3.2vw, 40px) !important;
+      line-height: 1.06;
+      letter-spacing: -.025em;
+    }
+    .workspace-app .workspace-page-description {
+      max-width: 700px;
+      margin-top: 9px !important;
+      font-size: 14px !important;
+      line-height: 1.65;
+    }
+    .workspace-app .workspace-eyebrow {
+      letter-spacing: .14em !important;
+      font-size: 10px !important;
+    }
+    .workspace-app h2 {
+      font-size: clamp(17px, 1.5vw, 21px) !important;
+      letter-spacing: -.02em;
+    }
+    .workspace-app h2 + p {
+      margin-top: 5px !important;
+      font-size: 12px !important;
+      line-height: 1.55;
+    }
+    .workspace-app button.workspace-button {
+      min-height: 44px;
+      border-radius: 999px;
+      padding-inline: 20px;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .workspace-app button.workspace-button:hover:not(:disabled) {
+      opacity: 1;
+      transform: translateY(-1px);
+      box-shadow: var(--workspace-hover-shadow, 0 8px 20px rgba(27,48,36,.1));
+    }
+    .workspace-app input:not([type="range"]),
+    .workspace-app select {
+      border-radius: 12px !important;
+      min-height: 44px;
+    }
+    .workspace-app option {
+      color: var(--workspace-text, #17231d);
+      background: var(--workspace-surface, #ffffff);
+    }
+    .workspace-app input::placeholder {
+      color: var(--workspace-muted, #59665f);
+      opacity: .72;
+    }
+    .workspace-app .auth-error {
+      color: var(--workspace-danger, #a63d32);
+      background: var(--workspace-raised, #ecefea);
+      border-color: var(--workspace-border, #dce2dc);
+    }
+    .workspace-app table thead th {
+      padding-top: 10px;
+      font-size: 10px !important;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+    .workspace-role-picker {
+      background:
+        radial-gradient(ellipse at 18% 0%, var(--workspace-glow, rgba(53,107,77,.08)), transparent 40%),
+        var(--workspace-bg, #f5f6f3);
+    }
+    .landing[data-theme="dark"] {
+      --landing-ink: #f0f2f0;
+      --landing-muted: #a1a8a2;
+      --landing-green: #91b999;
+      --landing-line: #333b34;
+      --landing-paper: #111311;
+      --landing-panel: #191d19;
+    }
+    .landing[data-theme="dark"] .landing-header { background: rgba(17,19,17,.94); border-color: #2b312c; }
+    .landing[data-theme="dark"] .landing-button-primary { background: #91b999; color: #111311; }
+    .landing[data-theme="dark"] .landing-button-primary:hover { background: #a2c6a9; }
+    .landing[data-theme="dark"] .landing-button-secondary { border-color: #414941; }
+    .landing[data-theme="dark"] .landing-button-secondary:hover { background: #191d19; border-color: #616d62; }
+    .landing[data-theme="dark"] .landing-orbit { background: #1e2a21; }
+    .landing[data-theme="dark"] .landing-preview { background: #191d19; border-color: #343b35; }
+    .landing[data-theme="dark"] .landing-preview-top,
+    .landing[data-theme="dark"] .landing-preview-caption { border-color: #343b35; }
+    .landing[data-theme="dark"] .landing-preview-label { background: #28352a; color: #b2c9b5; }
+    .landing[data-theme="dark"] .landing-preview-stat,
+    .landing[data-theme="dark"] .landing-preview-chart { background: #222722; }
+    .landing[data-theme="dark"] .landing-preview-stat strong { color: #b6c8b8; }
+    .landing[data-theme="dark"] .landing-bars { border-color: #414941; }
+    .landing[data-theme="dark"] .landing-bars i { background: #526457; }
+    .landing[data-theme="dark"] .landing-bars i:nth-child(3n) { background: #9abea0; }
+    .landing[data-theme="dark"] .landing-feature { background: #191d19; }
+    .landing[data-theme="dark"] .landing-feature-icon { background: #252d26; }
+    .landing[data-theme="dark"] .landing-step { border-color: #333b34; }
+    .landing[data-theme="dark"] .landing-audience-card { background: #191d19; }
+    .landing[data-theme="dark"] .landing-audience-card-dark { background: #1c261e; color: #f0f2f0; }
+    .landing[data-theme="dark"] .landing-audience-card-dark p { color: #a1a8a2; }
+    .landing[data-theme="dark"] .landing-audience-card-dark .landing-button { background: #91b999 !important; color: #111311 !important; }
+    .landing[data-theme="dark"] .landing-cta { background: #191d19; }
+    .landing[data-theme="dark"] .landing-footer-bottom { color: #a1a8a2; }
+    .landing[data-theme="dark"] .landing-mobile-menu { background: #111311; }
+    .auth-page[data-theme="dark"] { color: #f0f2f0; background: #111311; }
+    .auth-page[data-theme="dark"] .auth-header { border-color: #333b34; }
+    .auth-page[data-theme="dark"] .auth-back,
+    .auth-page[data-theme="dark"] .auth-story p,
+    .auth-page[data-theme="dark"] .auth-story-note { color: #a1a8a2; }
+    .auth-page[data-theme="dark"] .auth-story-note-icon { background: #252d26; color: #a5c1a9; }
+    .auth-page[data-theme="dark"] .auth-form-card { background: #191d19; border-color: #333b34; box-shadow: 0 22px 64px rgba(0,0,0,.28); }
+    .auth-page[data-theme="dark"] .auth-form-lead,
+    .auth-page[data-theme="dark"] .auth-form-card .auth-field-label { color: #a1a8a2 !important; }
+    .auth-page[data-theme="dark"] .auth-form-card .auth-field-input { background: #222722 !important; border-color: #414941 !important; color: #f0f2f0 !important; }
+    .auth-page[data-theme="dark"] .auth-form-card .auth-field-input::placeholder { color: #919a92; }
+    .auth-page[data-theme="dark"] .auth-field-prefix { color: #a1a8a2; }
+    .auth-page[data-theme="dark"] .auth-password-toggle { color: #a1a8a2; }
+    .auth-page[data-theme="dark"] .auth-password-toggle:hover { background: #2a312b; color: #b6c8b8; }
+    .auth-page[data-theme="dark"] .auth-submit { background: #91b999; color: #111311; }
+    .auth-page[data-theme="dark"] .auth-submit:hover:not(:disabled) { background: #a2c6a9; }
+    .auth-page[data-theme="dark"] .auth-divider { color: #919a92; }
+    .auth-page[data-theme="dark"] .auth-divider::before,
+    .auth-page[data-theme="dark"] .auth-divider::after { background: #333b34; }
+    .auth-page[data-theme="dark"] .auth-switch { color: #a1a8a2; }
+    .auth-page[data-theme="dark"] .auth-switch strong { color: #a5c1a9; }
+    .auth-page[data-theme="dark"] .auth-error { background: #2c2421; border-color: #58413d; color: #e8aaa0; }
+    @media (max-width: 760px) {
+      .landing-shell { width: min(100% - 32px, 560px); }
+      .landing-nav { min-height: 58px; gap: 12px; }
+      .landing-links { display: none; }
+      .landing-actions { margin-left: auto; gap: 7px; }
+      .landing-actions .landing-button-secondary { display: none; }
+      .landing-actions .landing-lang { display: none; }
+      .landing-actions .landing-button-primary { white-space: nowrap; flex-shrink: 0; }
+      .landing-menu-toggle { display: inline-flex; }
+      .landing-mobile-menu { position: fixed; inset: 58px 0 0; z-index: 59; display: flex; flex-direction: column; gap: 0; padding: 14px 24px 36px; background: #f5f6f3; overflow-y: auto; }
+      .landing-mobile-menu a { padding: 18px 0; border-bottom: 1px solid var(--landing-line); color: var(--landing-ink); text-decoration: none; font-family: 'Onest', sans-serif; font-size: 24px; letter-spacing: -.03em; }
+      .landing-mobile-menu .landing-button { margin-top: 22px; }
+      .landing-hero { padding: 68px 0 58px; }
+      .landing-title { max-width: 560px; font-size: clamp(42px, 12vw, 64px); }
+      .landing-lead { max-width: 500px; font-size: 15px; }
+      .landing-preview-wrap { margin-top: 44px; }
+      .landing-preview { border-radius: 18px; }
+      .landing-preview-body { grid-template-columns: 1fr; gap: 14px; }
+      .landing-preview-chart { min-height: 150px; }
+      .landing-bars { height: 82px; }
+      .landing-feature-grid, .landing-steps { grid-template-columns: 1fr; gap: 10px; }
+      .landing-feature { min-height: 190px; }
+      .landing-step { padding: 18px 0 14px; }
+      .landing-step h3 { margin-top: 18px; }
+      .landing-audience { grid-template-columns: 1fr; }
+      .landing-audience-card { min-height: 270px; }
+      .landing-footer-top, .landing-footer-bottom { flex-direction: column; }
+      .landing-footer-links { gap: 16px 22px; }
+    }
+    @media (max-width: 860px) {
+      .auth-main { min-height: auto; grid-template-columns: 1fr; gap: 32px; padding-top: 58px; padding-bottom: 44px; }
+      .auth-story { max-width: 640px; }
+      .auth-story h1 { max-width: 620px; }
+      .auth-form-wrap { max-width: 560px; justify-self: start; }
+    }
+    @media (max-width: 500px) {
+      .auth-header-inner { min-height: 58px; }
+      .auth-header-actions { gap: 10px; }
+      .auth-back { font-size: 11px; }
+      .auth-main { padding-top: 40px; }
+      .auth-story h1 { font-size: clamp(36px, 10.2vw, 42px); }
+      .auth-story p { margin-top: 16px; font-size: 14px; }
+      .auth-form-card { padding: 23px 20px; border-radius: 18px; }
+      .auth-form-card h2 { font-size: 24px; }
+    }
+    @media (max-width: 640px) {
+      .workspace-app .workspace-page-heading { font-size: clamp(28px, 9vw, 34px) !important; }
+      .workspace-app main { padding-top: 22px !important; }
+      .workspace-app .p-5.rounded-2xl,
+      .workspace-app .p-6.rounded-2xl { border-radius: 17px; }
+      .workspace-app table { min-width: 520px; }
+    }
+    @media (max-width: 380px) {
+      .landing-shell { width: calc(100% - 24px); }
+      .landing-brand { font-size: 17px; }
+      .landing-actions { gap: 5px; }
+      .landing-actions .landing-button-primary { min-height: 38px; padding-inline: 12px; font-size: 11px; }
+      .landing-hero-actions { flex-direction: column; align-items: stretch; max-width: 320px; margin-inline: auto; }
+      .landing-preview-stats { grid-template-columns: 1fr; }
+      .landing-preview-stat { display: flex; justify-content: space-between; align-items: center; }
+      .landing-preview-stat strong { margin-top: 0; font-size: 18px; }
     }
   </style>
 </head>
@@ -120,42 +442,196 @@
 <div id="root"></div>
 
 <script type="text/babel">
-const { useState, useEffect, useMemo, useContext } = React;
+const { useState, useEffect, useLayoutEffect, useMemo, useContext, useRef } = React;
 
 const THEMES = {
   dark: {
-    bg: "#07100B", surface: "#101A13", raised: "#172219", border: "#27352B",
-    text: "#D6E0D7", muted: "#8CA192",
-    accent: "#8FD14F", accentDim: "#4E7A2E",
-    amber: "#E0A83E", red: "#E2584F", blue: "#5DADE2", purple: "#A78BFA",
-    glass: "rgba(20,28,22,.82)", bar: "rgba(7,16,11,.92)", hover: "#17231A",
-    track: "#0C140F", hero: "linear-gradient(135deg,#101A13,#0D1711)", card: "rgba(16,26,19,.68)",
+    bg: "#111311", surface: "#191d19", raised: "#222722", border: "#333b34",
+    text: "#f0f2f0", muted: "#a1a8a2",
+    accent: "#91b999", accentDim: "#405848",
+    amber: "#d0ad68", red: "#d88c84", blue: "#86aab8", purple: "#a99ac5",
+    glass: "rgba(25,29,25,.92)", bar: "rgba(17,19,17,.94)", hover: "#262c27",
+    track: "#2a312b", hero: "linear-gradient(135deg,#191d19,#121512)", card: "rgba(25,29,25,.88)",
   },
   light: {
-    bg: "#E9EDE1", surface: "#F4F6EE", raised: "#E4E9DA", border: "#CDD6BF",
-    text: "#1E2A20", muted: "#5F6F61",
-    accent: "#4D8A1E", accentDim: "#A9C98A",
-    amber: "#B07818", red: "#C4463D", blue: "#2C78AD", purple: "#7358D1",
-    glass: "rgba(244,246,238,.88)", bar: "rgba(233,237,225,.92)", hover: "#EDF1E4",
-    track: "#D9E0CC", hero: "linear-gradient(135deg,#F4F6EE,#E4E9DA)", card: "rgba(244,246,238,.75)",
+    bg: "#f5f6f3", surface: "#ffffff", raised: "#ecefea", border: "#dce2dc",
+    text: "#17231d", muted: "#59665f",
+    accent: "#356b4d", accentDim: "#b9c9bd",
+    amber: "#9b6b26", red: "#b94f45", blue: "#477e9d", purple: "#746596",
+    glass: "rgba(255,255,255,.9)", bar: "rgba(245,246,243,.9)", hover: "#f0f3ef",
+    track: "#dce2dc", hero: "linear-gradient(135deg,#ffffff,#ecefea)", card: "rgba(255,255,255,.88)",
   },
 };
 const C = {
   ...THEMES.light,
-  heading: "'Sora', sans-serif",
-  body: "'Inter', sans-serif",
-  mono: "'JetBrains Mono', monospace",
+  heading: "'Literata', Georgia, serif",
+  body: "'Onest', sans-serif",
+  mono: "'Onest', sans-serif",
+};
+function workspaceThemeStyle(theme) {
+  const palette=THEMES[theme]||THEMES.light;
+  const dark=theme==="dark";
+  return {
+    background:palette.bg,
+    color:palette.text,
+    "--workspace-bg":palette.bg,
+    "--workspace-text":palette.text,
+    "--workspace-surface":palette.surface,
+    "--workspace-raised":palette.raised,
+    "--workspace-muted":palette.muted,
+    "--workspace-danger":palette.red,
+    "--workspace-border":palette.border,
+    "--workspace-bar":palette.bar,
+    "--workspace-glow":dark?"rgba(145,185,153,.08)":"rgba(53,107,77,.08)",
+    "--workspace-focus":dark?"rgba(145,185,153,.45)":"rgba(53,107,77,.35)",
+    "--workspace-card-shadow":dark?"0 10px 32px rgba(0,0,0,.18)":"0 10px 30px rgba(27,48,36,.045)",
+    "--workspace-hover-shadow":dark?"0 8px 20px rgba(0,0,0,.28)":"0 8px 20px rgba(27,48,36,.1)",
+  };
+}
+
+const LANDING_COPY = {
+  ru: {
+    navFeatures:"Возможности", navProcess:"Как это работает", navTeams:"Для кого", login:"Войти", start:"Начать работу",
+    eyebrow:"ПРОИЗВОДСТВО · ПРОДАЖИ · ОТХОДЫ",
+    title:"Больше ясности. Меньше отходов.",
+    intro:"Производство, продажи и отходы — в одном месте.",
+    primary:"Открыть EcoBite", secondary:"Как это работает",
+    previewTitle:"Сводка за день", previewSub:"Производство · Продажи · Отходы", previewTag:"ПРИМЕР ИНТЕРФЕЙСА",
+    metrics:["Подготовлено","Продано","Списано"], trend:"Отходы по дням",
+    previewNote:"Пример интерфейса — не реальные данные.",
+    featuresEyebrow:"УЧЁТ СМЕНЫ",
+    featuresTitle:"Все записи — в одном месте.",
+    featuresIntro:"Производство, продажи и списания — коротко и по делу.",
+    features:[
+      ["chef-hat","Записывайте выпуск","Блюда и порции за смену."],
+      ["shopping-bag","Сверяйте продажи","Сравнивайте продажи с выпуском."],
+      ["trash-2","Фиксируйте отходы","Вес и причина списания."],
+    ],
+    processEyebrow:"ТРИ ШАГА", processTitle:"От записи — к решению.",
+    steps:[
+      ["01","Внесите данные","Добавьте записи за смену."],
+      ["02","Сверьте итоги","Сравните цифры по блюдам."],
+      ["03","Составьте план","Используйте данные на завтра."],
+    ],
+    teamsEyebrow:"ДЛЯ КУХНИ И МЕНЕДЖЕРА", teamsTitle:"Понятно всей команде.",
+    kitchenTitle:"Кухне", kitchenBody:"Записывайте выпуск и списания по сменам.", kitchenLink:"Учёт кухни",
+    managerTitle:"Менеджеру", managerBody:"Следите за итогами и планируйте выпуск.", managerLink:"Сводка и план",
+    finalTitle:"Начните с этой смены.", finalBody:"Внесите первые записи — и смотрите сводку.", finalCta:"Создать аккаунт",
+    footerNote:"Производство, продажи и списания — в одном месте. Рекомендации основаны на ваших данных.",
+    footerFeatures:"Возможности", footerProcess:"Как это работает", footerLogin:"Войти", language:"Язык", openMenu:"Открыть меню", closeMenu:"Закрыть меню",
+    back:"На главную",
+  },
+  kk: {
+    navFeatures:"Мүмкіндіктер", navProcess:"Қалай жұмыс істейді", navTeams:"Кімге арналған", login:"Кіру", start:"Бастау",
+    eyebrow:"ӨНДІРІС · САТЫЛЫМ · ҚАЛДЫҚ",
+    title:"Артық қалдықсыз. Ас үй жұмысы туралы анық көрініс.",
+    intro:"Өндірісті, сатылымды және қалдықты бір жерде тіркеңіз.",
+    primary:"EcoBite-ті бастау", secondary:"Қалай жұмыс істейді",
+    previewTitle:"Күндік жиынтық", previewSub:"Өндіріс · Сатылым · Қалдық", previewTag:"ИНТЕРФЕЙС ҮЛГІСІ",
+    metrics:["Дайындалды","Сатылды","Есептен шығарылды"], trend:"Күндік қалдық",
+    previewNote:"Интерфейс үлгісі. Нақты дерек емес.",
+    featuresEyebrow:"АУЫСЫМ ЕСЕБІ", featuresTitle:"Барлық жазба — бір жерде.",
+    featuresIntro:"Өндіріс, сатылым және қалдық есебі.",
+    features:[
+      ["chef-hat","Өндірісті жазыңыз","Тағам мен порция санын енгізіңіз."],
+      ["shopping-bag","Сатылымды салыстырыңыз","Сатылымды өндіріс көлемімен салыстырыңыз."],
+      ["trash-2","Қалдықты белгілеңіз","Салмағы мен себебін көрсетіңіз."],
+    ],
+    processEyebrow:"ҮШ ҚАДАМ", processTitle:"Жазба. Талдау. Жоспар.",
+    steps:[
+      ["01","Деректерді енгізіңіз","Ауысым жазбаларын қосыңыз."],
+      ["02","Қорытындыны қараңыз","Тағамдар бойынша көрсеткіштерді салыстырыңыз."],
+      ["03","Жоспар құрыңыз","Деректерді келесі күнге қолданыңыз."],
+    ],
+    teamsEyebrow:"АС ҮЙ МЕНЕДЖЕРІНЕ", teamsTitle:"Бүкіл командаға түсінікті.",
+    kitchenTitle:"Ас үйге", kitchenBody:"Өндіріс пен қалдықты ауысым бойынша жазыңыз.", kitchenLink:"Ас үй есебі",
+    managerTitle:"Менеджерге", managerBody:"Қорытындыны көріп, өндірісті жоспарлаңыз.", managerLink:"Жиынтық пен жоспар",
+    finalTitle:"Осы ауысымнан бастаңыз.", finalBody:"Алғашқы жазбаларды қосып, қорытындыны қараңыз.", finalCta:"Тіркелгі жасау",
+    footerNote:"Өндіріс, сатылым және қалдық — бір жерде. Ұсыныстар енгізілген деректерге сүйенеді.",
+    footerFeatures:"Мүмкіндіктер", footerProcess:"Қалай жұмыс істейді", footerLogin:"Кіру", language:"Тіл", openMenu:"Мәзірді ашу", closeMenu:"Мәзірді жабу",
+    back:"Басты бетке",
+  },
+  en: {
+    navFeatures:"Features", navProcess:"How it works", navTeams:"Who it's for", login:"Sign in", start:"Get started",
+    eyebrow:"PRODUCTION · SALES · FOOD WASTE",
+    title:"More clarity. Less food waste.",
+    intro:"Track production, sales and waste in one place.",
+    primary:"Explore EcoBite", secondary:"How it works",
+    previewTitle:"Daily overview", previewSub:"Production · Sales · Waste", previewTag:"INTERFACE PREVIEW",
+    metrics:["Prepared","Sold","Waste"], trend:"Waste by day",
+    previewNote:"Interface preview, not cafe data.",
+    featuresEyebrow:"SHIFT TRACKING", featuresTitle:"Every record, in one place.",
+    featuresIntro:"Production, sales and waste — at a glance.",
+    features:[
+      ["chef-hat","Log production","Add dishes and portions per shift."],
+      ["shopping-bag","Check sales","Compare sales with production."],
+      ["trash-2","Log waste","Add its weight and reason."],
+    ],
+    processEyebrow:"THREE STEPS", processTitle:"Record. Review. Plan.",
+    steps:[
+      ["01","Add records","Enter this shift's activity."],
+      ["02","Review totals","Compare results by dish."],
+      ["03","Plan ahead","Use the data for tomorrow."],
+    ],
+    teamsEyebrow:"FOR KITCHEN & MANAGERS", teamsTitle:"One clear view for everyone.",
+    kitchenTitle:"Kitchen", kitchenBody:"Log production and waste by shift.", kitchenLink:"Kitchen records",
+    managerTitle:"Manager", managerBody:"Review totals and plan production.", managerLink:"Overview and plan",
+    finalTitle:"Start with this shift.", finalBody:"Add your first records and review the totals.", finalCta:"Create an account",
+    footerNote:"Production, sales and waste in one place. Recommendations use your records.",
+    footerFeatures:"Features", footerProcess:"How it works", footerLogin:"Sign in", language:"Language", openMenu:"Open menu", closeMenu:"Close menu",
+    back:"Back to home",
+  },
+};
+
+const AUTH_COPY = {
+  ru:{
+    eyebrow:"УЧЁТ КАЖДОЙ СМЕНЫ", headline:"Кухня. Учёт. Ясные решения.",
+    intro:"Производство, продажи и отходы — в EcoBite.",
+    note:"Рекомендации основаны на ваших записях.",
+    registerTitle:"Создать аккаунт", loginTitle:"С возвращением",
+    registerLead:"Начните с первой смены.", loginLead:"Войдите в EcoBite.",
+    name:"Имя и фамилия", phone:"Телефон", email:"Электронная почта", password:"Пароль",
+    namePlaceholder:"Ваше имя", phonePlaceholder:"(7__) ___-__-__", emailPlaceholder:"name@cafe.kz", passwordPlaceholder:"Введите пароль",
+    showPassword:"Показать пароль", hidePassword:"Скрыть пароль",
+    registerButton:"Создать аккаунт", loginButton:"Войти", busy:"Подождите…", separator:"ИЛИ",
+    hasAccount:"Уже есть аккаунт?", noAccount:"Впервые в EcoBite?", switchLogin:"Войти", switchRegister:"Создать аккаунт",
+    back:"На главную", language:"Язык",
+    requiredName:"Введите имя.", invalidPhone:"Введите корректный номер телефона.", invalidEmail:"Введите корректный адрес электронной почты.", shortPassword:"Пароль должен содержать не менее 5 символов.",
+    title:"EcoBite — вход и регистрация",
+  },
+  kk:{
+    eyebrow:"ӘР АУЫСЫМ ЕСЕБІ", headline:"Ас үй. Есеп. Нақты шешім.",
+    intro:"Өндіріс, сатылым және қалдық — EcoBite ішінде.",
+    note:"Ұсыныстар жазбаларыңызға сүйенеді.",
+    registerTitle:"Тіркелгі жасау", loginTitle:"Қайта қош келдіңіз",
+    registerLead:"Алғашқы ауысымнан бастаңыз.", loginLead:"EcoBite-ке кіріңіз.",
+    name:"Аты-жөні", phone:"Телефон", email:"Электрондық пошта", password:"Құпиясөз",
+    namePlaceholder:"Атыңыз", phonePlaceholder:"(7__) ___-__-__", emailPlaceholder:"name@cafe.kz", passwordPlaceholder:"Құпиясөзді енгізіңіз",
+    showPassword:"Құпиясөзді көрсету", hidePassword:"Құпиясөзді жасыру",
+    registerButton:"Тіркелгі жасау", loginButton:"Кіру", busy:"Күте тұрыңыз…", separator:"НЕМЕСЕ",
+    hasAccount:"Тіркелгіңіз бар ма?", noAccount:"EcoBite-ке жаңадан келдіңіз бе?", switchLogin:"Кіру", switchRegister:"Тіркелгі жасау",
+    back:"Басты бетке", language:"Тіл",
+    requiredName:"Атыңызды енгізіңіз.", invalidPhone:"Телефон нөмірін дұрыс енгізіңіз.", invalidEmail:"Электрондық пошта мекенжайын дұрыс енгізіңіз.", shortPassword:"Құпиясөз кемінде 5 таңбадан тұруы керек.",
+    title:"EcoBite — кіру және тіркелу",
+  },
+  en:{
+    eyebrow:"TRACK EVERY SHIFT", headline:"Kitchen. Records. Clear decisions.",
+    intro:"Production, sales and waste — in EcoBite.",
+    note:"Recommendations use your records.",
+    registerTitle:"Create your account", loginTitle:"Welcome back",
+    registerLead:"Start with your first shift.", loginLead:"Sign in to EcoBite.",
+    name:"Full name", phone:"Phone number", email:"Email address", password:"Password",
+    namePlaceholder:"Your name", phonePlaceholder:"(7__) ___-__-__", emailPlaceholder:"name@cafe.kz", passwordPlaceholder:"Enter your password",
+    showPassword:"Show password", hidePassword:"Hide password",
+    registerButton:"Create account", loginButton:"Sign in", busy:"Please wait…", separator:"OR",
+    hasAccount:"Already have an account?", noAccount:"New to EcoBite?", switchLogin:"Sign in", switchRegister:"Create account",
+    back:"Back to home", language:"Language",
+    requiredName:"Enter your name.", invalidPhone:"Enter a valid phone number.", invalidEmail:"Enter a valid email address.", shortPassword:"Password must be at least 5 characters.",
+    title:"EcoBite — sign in or create an account",
+  },
 };
 
 let FOOD_ITEMS = [];
-
-const INITIAL_LOGS = [
-  { id:1, item:"Chicken Rice", amount:7.2, reason:"Overproduction", time:"12:40", staff:"Aruzhan" },
-  { id:2, item:"Beshbarmak", amount:3.5, reason:"Leftover", time:"14:15", staff:"Aruzhan" },
-  { id:3, item:"Caesar Salad", amount:2.1, reason:"Expired", time:"16:05", staff:"Dias" },
-];
-
-const DEMAND = [24, 31, 28, 35, 29, 38, 42, 36, 44, 40, 48, 43, 51, 46];
 
 const sb=window.supabase.createClient("https://lrdxfvcrfxufwtwkgcab.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyZHhmdmNyZnh1Znd0d2tnY2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDE2MDcsImV4cCI6MjEwODc3NzYwN30.NxwcQgQOy7nwUwgQ30VHvBsGXmz3ahvPOaaIkWVjYpc");
 const Ctx=React.createContext(null);
@@ -168,11 +644,12 @@ function Icon({ name, size=18, color="currentColor", strokeWidth=2 }) {
   return <span style={{display:"inline-flex"}} dangerouslySetInnerHTML={{__html:html}}/>;
 }
 
-function ThemeToggle({theme,onToggle}) {
+function ThemeToggle({theme,onToggle,className=""}) {
   const dark=theme==="dark";
+  const label=dark?"Switch to light mode":"Switch to dark mode";
   return (
-    <button type="button" onClick={onToggle} title={dark?"Switch to light theme":"Switch to dark theme"} aria-label="Toggle theme"
-      className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all hover:opacity-80"
+    <button type="button" onClick={onToggle} title={label} aria-label={label}
+      className={`w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all hover:opacity-80 ${className}`}
       style={{background:C.surface,border:`1px solid ${C.border}`,color:C.muted}}>
       {dark ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -191,8 +668,8 @@ function Logo({ compact=false }) {
       </div>
       {!compact && (
         <div>
-          <div style={{fontFamily:C.heading,fontWeight:800,fontSize:19,lineHeight:1,color:C.text}}>EcoBite</div>
-          <div style={{fontSize:9,color:C.muted,letterSpacing:1.4,marginTop:4}}>SMART FOOD INTELLIGENCE</div>
+          <div style={{fontFamily:C.body,fontWeight:800,fontSize:19,lineHeight:1,color:C.text}}>EcoBite</div>
+          <div style={{fontSize:9,color:C.muted,letterSpacing:1.4,marginTop:4}}>KITCHEN OPERATIONS</div>
         </div>
       )}
     </div>
@@ -205,11 +682,11 @@ function Button({children,onClick,variant="primary",className="",disabled=false,
     ghost:{background:"transparent",color:C.text,border:`1px solid ${C.border}`},
     subtle:{background:C.raised,color:C.text,border:`1px solid ${C.border}`},
     danger:{background:C.red,color:"#fff",border:"1px solid transparent"},
-    blue:{background:"rgba(93,173,226,.12)",color:C.blue,border:"1px solid rgba(93,173,226,.25)"},
+    blue:{background:`${C.blue}1f`,color:C.blue,border:`1px solid ${C.blue}40`},
   };
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[.98] disabled:opacity-40 ${className}`}
+      className={`workspace-button px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all hover:opacity-90 active:scale-[.98] disabled:opacity-40 ${className}`}
       style={{...styles[variant],fontWeight:600,fontSize:13.5,cursor:disabled?"not-allowed":"pointer"}}>
       {icon && <Icon name={icon} size={16}/>}
       {children}
@@ -218,18 +695,19 @@ function Button({children,onClick,variant="primary",className="",disabled=false,
 }
 
 function StatCard({icon,label,value,sub,accent=C.accent,onClick}) {
+  const Tag=onClick?"button":"div";
   return (
-    <button onClick={onClick} className={`text-left p-5 rounded-2xl w-full transition-all ${onClick?"hover:-translate-y-0.5 cursor-pointer":"cursor-default"}`}
-      style={{background:C.surface,border:`1px solid ${C.border}`}}>
+    <Tag type={onClick?"button":undefined} onClick={onClick} className={`text-left p-5 rounded-2xl w-full transition-all ${onClick?"hover:-translate-y-0.5 cursor-pointer":"cursor-default"}`}
+      style={{background:C.surface,border:`1px solid ${C.border}`,boxShadow:"0 8px 24px rgba(27,48,32,.035)"}}>
       <div className="flex items-center justify-between">
         <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:`${accent}18`}}>
           <Icon name={icon} size={18} color={accent}/>
         </div>
         {sub && <span style={{fontSize:11,color:accent,fontFamily:C.mono}}>{sub}</span>}
       </div>
-      <div className="mt-4" style={{fontSize:12,color:C.muted}}>{label}</div>
-      <div className="mt-1" style={{fontFamily:C.mono,fontSize:25,fontWeight:700,color:C.text}}>{value}</div>
-    </button>
+      <div className="mt-4" style={{fontSize:13,color:C.muted}}>{label}</div>
+      <div className="mt-1" style={{fontFamily:C.mono,fontSize:26,fontWeight:700,color:C.text}}>{value}</div>
+    </Tag>
   );
 }
 
@@ -244,222 +722,362 @@ function MetricBox({label,value,sub,accent=C.accent}) {
   );
 }
 
-function FeatureCard({icon,title,text}) {
-  return (
-    <div className="p-5 rounded-2xl transition-all hover:-translate-y-0.5" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-      <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:`${C.accent}12`}}>
-          <Icon name={icon} size={17} color={C.accent}/>
-        </div>
-        <div style={{fontFamily:C.heading,fontSize:12.5,fontWeight:700}}>{title}</div>
-      </div>
-      <p className="mt-3" style={{fontSize:10.5,color:C.muted,lineHeight:1.65}}>{text}</p>
-    </div>
-  );
-}
-
 function SectionTitle({eyebrow,title,description,action}) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
       <div>
-        {eyebrow && <div style={{fontSize:10,fontWeight:700,color:C.accent,letterSpacing:1.7,textTransform:"uppercase"}}>{eyebrow}</div>}
-        <h1 className="mt-1" style={{fontFamily:C.heading,fontSize:23,fontWeight:700,color:C.text}}>{title}</h1>
-        {description && <p className="mt-1" style={{fontSize:13,color:C.muted}}>{description}</p>}
+        {eyebrow && <div className="workspace-eyebrow" style={{fontSize:10,fontWeight:700,color:C.accent,letterSpacing:1.7,textTransform:"uppercase"}}>{eyebrow}</div>}
+        <h1 className="workspace-page-heading" style={{fontFamily:C.heading,fontSize:25,fontWeight:700,color:C.text}}>{title}</h1>
+        {description && <p className="workspace-page-description" style={{fontSize:13,color:C.muted}}>{description}</p>}
       </div>
       {action}
     </div>
   );
 }
 
-/* ---------------- AUTH + SIGNATURE LAMP ---------------- */
+/* ---------------- AUTH ---------------- */
 
-function Lamp({isOn,onPull,pulling}) {
+function MarketingHome({language,onLanguageChange,onOpenAuth,theme,onToggleTheme}) {
+  const [menuOpen,setMenuOpen]=useState(false);
+  const menuButtonRef=useRef(null);
+  const menuRef=useRef(null);
+  const copy=LANDING_COPY[language]||LANDING_COPY.ru;
+
+  useEffect(()=>{
+    document.documentElement.lang=language==="kk"?"kk":language;
+    document.title=language==="ru"?"EcoBite — учёт производства и пищевых отходов":language==="kk"?"EcoBite — ас үйдегі тағам қалдығы есебі":"EcoBite — kitchen production and food waste tracking";
+  },[language]);
+
+  useEffect(()=>{
+    if(!menuOpen) return;
+    const oldOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    const getFocusable=()=>Array.from(menuRef.current?.querySelectorAll('a[href],button:not([disabled]),select:not([disabled])')||[]);
+    const onKeyDown=e=>{
+      if(e.key==="Escape"){setMenuOpen(false);menuButtonRef.current?.focus();return;}
+      if(e.key!=="Tab") return;
+      const focusable=getFocusable();
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+    };
+    menuRef.current?.querySelector("a")?.focus();
+    window.addEventListener("keydown",onKeyDown);
+    return ()=>{
+      document.body.style.overflow=oldOverflow;
+      window.removeEventListener("keydown",onKeyDown);
+    };
+  },[menuOpen]);
+
+  const closeMenu=()=>setMenuOpen(false);
+  const renderLinks=()=>(
+    <>
+      <a href="#features" onClick={closeMenu}>{copy.navFeatures}</a>
+      <a href="#how-it-works" onClick={closeMenu}>{copy.navProcess}</a>
+      <a href="#teams" onClick={closeMenu}>{copy.navTeams}</a>
+    </>
+  );
+  const renderLanguageSelect=()=>(
+    <select className="landing-lang" aria-label={copy.language} value={language} onChange={e=>onLanguageChange(e.target.value)}>
+      <option value="ru">Русский</option>
+      <option value="kk">Қазақша</option>
+      <option value="en">English</option>
+    </select>
+  );
+
   return (
-    <div className="relative flex flex-col items-center select-none">
-      <div className={`absolute top-2 w-44 h-44 rounded-full blur-3xl transition-all duration-500 ${isOn?"opacity-40":"opacity-0"}`}
-        style={{background:C.accent}}></div>
-
-      <div className={`relative z-10 transition-all duration-500 ${isOn?"lamp-glow":"lamp-off"}`}>
-        <div className="w-5 h-5 rounded-full mx-auto" style={{background:"#303B32",border:`2px solid ${C.border}`}}></div>
-        <div className="w-1 h-8 mx-auto" style={{background:"#4B584E"}}></div>
-        <div className="relative">
-          <div className="w-24 h-20 rounded-[48%_48%_42%_42%] mx-auto"
-            style={{background:isOn?"#EFFFCC":"#39423B",border:`2px solid ${isOn?"#B9E97E":C.border}`,boxShadow:isOn?"inset 0 -10px 25px rgba(143,209,79,.25)":"none"}}>
-            <div className="absolute left-1/2 top-4 -translate-x-1/2 w-9 h-1 rounded-full" style={{background:isOn?"rgba(255,255,255,.75)":"#4A544D"}}></div>
-            <div className="absolute left-1/2 top-7 -translate-x-1/2 w-6 h-6 rounded-full" style={{border:"2px solid rgba(95,105,95,.45)"}}></div>
+    <div className="landing" data-theme={theme} lang={language==="kk"?"kk":language}>
+      <header className="landing-header">
+        <div className="landing-shell landing-nav">
+          <a className="landing-brand" href="#top" aria-label={`EcoBite — ${copy.back}`}>
+            <span className="landing-brand-mark"><Icon name="leaf" size={17} color="white"/></span>
+            <span>EcoBite</span>
+          </a>
+          <nav className="landing-links" aria-label={copy.navFeatures}>{renderLinks()}</nav>
+          <div className="landing-actions">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme}/>
+            {renderLanguageSelect()}
+            <button type="button" className="landing-button landing-button-secondary" onClick={()=>onOpenAuth("login")}>{copy.login}</button>
+            <button type="button" className="landing-button landing-button-primary" onClick={()=>onOpenAuth("register")}>{copy.start}</button>
+            <button ref={menuButtonRef} type="button" className="landing-menu-toggle" aria-label={menuOpen?copy.closeMenu:copy.openMenu} aria-expanded={menuOpen} aria-controls={menuOpen?"landing-mobile-menu":undefined} onClick={()=>setMenuOpen(v=>!v)}>
+              <Icon name={menuOpen?"x":"menu"} size={18}/>
+            </button>
           </div>
-          <div className="w-16 h-5 mx-auto -mt-2 rounded-b-xl" style={{background:"#555F56",border:`2px solid ${C.border}`}}></div>
         </div>
-      </div>
+        {menuOpen&&<nav ref={menuRef} id="landing-mobile-menu" className="landing-mobile-menu" role="dialog" aria-modal="true" aria-label={copy.navFeatures}>
+          {renderLinks()}
+        {renderLanguageSelect()}
+          <button type="button" className="landing-button landing-button-secondary" onClick={()=>{closeMenu();onOpenAuth("login")}}>{copy.login}</button>
+          <button type="button" className="landing-button landing-button-primary" onClick={()=>{closeMenu();onOpenAuth("register")}}>{copy.start}</button>
+        </nav>}
+      </header>
 
-      <div className={`relative h-36 w-14 -mt-1 pull-string ${pulling?"pulling":""}`}>
-        <div className="absolute left-1/2 top-0 -translate-x-1/2 w-px h-28" style={{background:"#657066"}}></div>
-        <button onClick={onPull}
-          aria-label="Pull the lamp string"
-          className="absolute left-1/2 top-[105px] -translate-x-1/2 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all hover:scale-110"
-          style={{background:isOn?C.accent:C.raised,border:`2px solid ${isOn?C.accentDim:C.border}`,boxShadow:isOn?"0 8px 25px rgba(143,209,79,.25)":"none"}}>
-          <Icon name="mouse-pointer-2" size={15} color={isOn?C.bg:C.muted}/>
-        </button>
-      </div>
+      <main id="top">
+        <section className="landing-hero landing-shell" aria-labelledby="landing-title">
+          <div className="landing-eyebrow">{copy.eyebrow}</div>
+          <h1 id="landing-title" className="landing-title">{copy.title}</h1>
+          <p className="landing-lead">{copy.intro}</p>
+          <div className="landing-hero-actions">
+            <button type="button" className="landing-button landing-button-primary" onClick={()=>onOpenAuth("register")}>{copy.primary}<Icon name="arrow-up-right" size={15}/></button>
+            <a className="landing-button landing-button-secondary" href="#how-it-works">{copy.secondary}<Icon name="arrow-down" size={14}/></a>
+          </div>
 
-      <div className="mt-1 text-center">
-        <div style={{fontFamily:C.heading,fontSize:13,fontWeight:600,color:C.text}}>
-          {isOn ? "Pull to switch the light off" : "Pull again to illuminate"}
+          <div className="landing-preview-wrap" aria-label={copy.previewNote}>
+            <div className="landing-orbit" aria-hidden="true"></div>
+            <div className="landing-preview">
+              <div className="landing-preview-top">
+                <div className="flex items-center gap-2"><span className="landing-brand-mark" style={{width:24,height:24,borderRadius:8}}><Icon name="leaf" size={13} color="white"/></span><span>EcoBite / {copy.previewTitle}</span></div>
+                <span className="landing-preview-label">{copy.previewTag}</span>
+              </div>
+              <div className="landing-preview-body">
+                <div>
+                  <div className="landing-preview-heading">{copy.previewTitle}</div>
+                  <div className="landing-preview-sub">{copy.previewSub}</div>
+                  <div className="landing-preview-stats">
+                    {copy.metrics.map(label=><div className="landing-preview-stat" key={label}><span>{label}</span><strong>—</strong></div>)}
+                  </div>
+                </div>
+                <div className="landing-preview-chart" aria-hidden="true">
+                  <span className="landing-preview-chart-title">{copy.trend}</span>
+                  <div className="landing-bars">{[38,56,45,74,52,66,47,83,60,72,49,90].map((height,i)=><i key={i} style={{height:`${height}%`}}/>)}</div>
+                </div>
+              </div>
+              <p className="landing-preview-caption">{copy.previewNote}</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="features" className="landing-section" aria-labelledby="features-title">
+          <div className="landing-shell">
+            <header className="landing-section-heading">
+              <div className="landing-eyebrow">{copy.featuresEyebrow}</div>
+              <h2 id="features-title" className="landing-section-title">{copy.featuresTitle}</h2>
+              <p className="landing-section-copy">{copy.featuresIntro}</p>
+            </header>
+            <div className="landing-feature-grid">
+              {copy.features.map(([icon,title,description])=><article className="landing-feature" key={title}>
+                <div className="landing-feature-icon"><Icon name={icon} size={19}/></div>
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </article>)}
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="landing-section" aria-labelledby="process-title">
+          <div className="landing-shell">
+            <header className="landing-section-heading">
+              <div className="landing-eyebrow">{copy.processEyebrow}</div>
+              <h2 id="process-title" className="landing-section-title">{copy.processTitle}</h2>
+            </header>
+            <div className="landing-steps">
+              {copy.steps.map(([number,title,description])=><article className="landing-step" key={number}>
+                <span className="landing-step-number">{number}</span><h3>{title}</h3><p>{description}</p>
+              </article>)}
+            </div>
+          </div>
+        </section>
+
+        <section id="teams" className="landing-section" aria-labelledby="teams-title">
+          <div className="landing-shell">
+            <header className="landing-section-heading">
+              <div className="landing-eyebrow">{copy.teamsEyebrow}</div>
+              <h2 id="teams-title" className="landing-section-title">{copy.teamsTitle}</h2>
+            </header>
+            <div className="landing-audience">
+              <article className="landing-audience-card">
+                <div><div className="landing-eyebrow">{copy.kitchenTitle}</div><h3>{copy.kitchenTitle}</h3><p>{copy.kitchenBody}</p></div>
+                <a className="landing-button landing-button-secondary" href="#features">{copy.kitchenLink}<Icon name="arrow-right" size={14}/></a>
+              </article>
+              <article className="landing-audience-card landing-audience-card-dark">
+                <div><div className="landing-eyebrow" style={{color:"#a8c8ae"}}>{copy.managerTitle}</div><h3>{copy.managerTitle}</h3><p>{copy.managerBody}</p></div>
+                <a className="landing-button" href="#how-it-works" style={{background:"#f3f5f1",color:"#17231d"}}>{copy.managerLink}<Icon name="arrow-right" size={14}/></a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="landing-shell" aria-labelledby="landing-cta-title">
+          <div className="landing-cta">
+            <h2 id="landing-cta-title">{copy.finalTitle}</h2>
+            <p>{copy.finalBody}</p>
+            <button type="button" className="landing-button landing-button-primary" onClick={()=>onOpenAuth("register")}>{copy.finalCta}<Icon name="arrow-up-right" size={15}/></button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <div className="landing-shell">
+          <div className="landing-footer-top">
+            <div><a className="landing-brand" href="#top"><span className="landing-brand-mark"><Icon name="leaf" size={17} color="white"/></span><span>EcoBite</span></a><p className="landing-footer-note">{copy.footerNote}</p></div>
+            <nav className="landing-footer-links" aria-label="Footer">
+              <a href="#features">{copy.footerFeatures}</a><a href="#how-it-works">{copy.footerProcess}</a>
+              <button type="button" className="landing-lang" onClick={()=>onOpenAuth("login")}>{copy.footerLogin}</button>
+              {renderLanguageSelect()}
+            </nav>
+          </div>
+          <div className="landing-footer-bottom"><span>© {new Date().getFullYear()} EcoBite</span><span>{copy.previewNote}</span></div>
         </div>
-        <div style={{fontSize:11,color:C.muted,marginTop:4}}>Your first EcoBite interaction</div>
-      </div>
+      </footer>
     </div>
   );
 }
 
-function AuthScreen({onAuth,theme,toggleTheme}) {
-  const [mode,setMode]=useState("register");
+function AuthScreen({onAuth,initialMode="register",onBack,language,onLanguageChange,theme,onToggleTheme}) {
+  const [mode,setMode]=useState(initialMode);
   const [name,setName]=useState("");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [phone,setPhone]=useState("");
   const [error,setError]=useState("");
-  const [lampOn,setLampOn]=useState(true);
-  const [pulling,setPulling]=useState(false);
-  const [dark,setDark]=useState(false);
   const [busy,setBusy]=useState(false);
+  const copy=AUTH_COPY[language]||AUTH_COPY.ru;
 
-  const pullLamp=()=>{
-    setPulling(true);
-    setTimeout(()=>setPulling(false),220);
-    setLampOn(v=>!v);
-    if(lampOn) {
-      setDark(true);
-      setTimeout(()=>setDark(false),550);
-    }
-  };
+  useEffect(()=>{
+    document.documentElement.lang=language==="kk"?"kk-KZ":language;
+    document.title=copy.title;
+  },[language]);
 
   const submit=async(e)=>{
     e.preventDefault();
-    if(mode==="register" && !name.trim()) return setError("Please enter your full name.");
-    if(mode==="register" && phone.replace(/\D/g,"").length<10) return setError("Please enter a valid phone number (at least 10 digits).");
-    if(!email.trim() || !email.includes("@")) return setError("Please enter a valid email address.");
-    if(!password.trim() || password.length<5) return setError("Password must be at least 5 characters.");
+    if(mode==="register" && !name.trim()) return setError(copy.requiredName);
+    if(mode==="register" && phone.length!==10) return setError(copy.invalidPhone);
+    if(!email.trim() || !email.includes("@")) return setError(copy.invalidEmail);
+    if(!password.trim() || password.length<5) return setError(copy.shortPassword);
     setError("");
     setBusy(true);
-    const r=mode==="register"?await sb.rpc("register_user",{p_name:name.trim(),p_email:email,p_password:password,p_phone:phone.trim()}):await sb.rpc("login_user",{p_email:email,p_password:password});
+    const r=mode==="register"?await sb.rpc("register_user",{p_name:name.trim(),p_email:email,p_password:password,p_phone:`+7${phone}`}):await sb.rpc("login_user",{p_email:email,p_password:password});
     setBusy(false);
     if(r.error) return setError(r.error.message);
     onAuth(r.data);
   };
 
   return (
-    <div className={`min-h-screen relative overflow-hidden ${dark?"darken":""}`} style={{background:C.bg}}>
-      <div className="absolute inset-0 soft-grid"></div>
-      <div className="absolute top-4 right-4 z-20"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
-      <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full blur-3xl ambient" style={{background:"rgba(143,209,79,.07)"}}></div>
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full blur-3xl ambient" style={{background:"rgba(93,173,226,.05)",animationDelay:"2s"}}></div>
-
-      <div className="relative z-10 min-h-screen grid lg:grid-cols-[1.05fr_.95fr]">
-        <div className="hidden lg:flex flex-col justify-between p-12 xl:p-16">
-          <Logo />
-          <div className="max-w-xl fade-up">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6"
-              style={{background:"rgba(143,209,79,.08)",border:"1px solid rgba(143,209,79,.18)",color:C.accent,fontSize:11,fontWeight:700}}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{background:C.accent}}></span>
-              FOOD WASTE INTELLIGENCE
-            </div>
-            <h1 style={{fontFamily:C.heading,fontSize:"clamp(38px,5vw,67px)",lineHeight:1.02,fontWeight:800,color:C.text}}>
-              Measure today.<br/>
-              <span style={{color:C.accent}}>Reduce tomorrow.</span>
-            </h1>
-            <p className="mt-6 max-w-lg" style={{fontSize:15,color:C.muted,lineHeight:1.75}}>
-              EcoBite turns kitchen data into practical decisions — helping teams measure production,
-              understand waste, predict demand, and prevent tomorrow's waste.
-            </p>
-
-            <div className="grid grid-cols-2 gap-3 mt-9 max-w-lg">
-              {[
-                ["measure","Measure","prepared, sold & wasted"],
-                ["brain-circuit","Predict","future demand"],
-                ["trending-down","Reduce","avoidable waste"],
-                ["recycle","Rescue","safe surplus food"],
-              ].map(([ic,t,d])=>(
-                <div key={t} className="p-4 rounded-2xl" style={{background:C.card,border:`1px solid ${C.border}`}}>
-                  <Icon name={ic} size={18} color={C.accent}/>
-                  <div className="mt-3" style={{fontWeight:700,fontSize:13}}>{t}</div>
-                  <div style={{fontSize:11,color:C.muted,marginTop:3}}>{d}</div>
-                </div>
-              ))}
-            </div>
+    <div className="auth-page" data-theme={theme}>
+      <header className="auth-header">
+        <div className="landing-shell auth-header-inner">
+          <a className="landing-brand" href="#top" onClick={e=>{e.preventDefault();onBack?.()}} aria-label={`EcoBite — ${copy.back}`}>
+            <span className="landing-brand-mark"><Icon name="leaf" size={17} color="white"/></span><span>EcoBite</span>
+          </a>
+          <div className="auth-header-actions">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme}/>
+            <select className="landing-lang" aria-label={copy.language} value={language} onChange={e=>onLanguageChange(e.target.value)}>
+              <option value="ru">Русский</option><option value="kk">Қазақша</option><option value="en">English</option>
+            </select>
+            {onBack&&<button type="button" onClick={onBack} className="auth-back">{copy.back} <Icon name="arrow-up-right" size={13}/></button>}
           </div>
-          <div style={{fontSize:11,color:C.muted}}>© 2026 EcoBite · Smart Food Waste Reduction Platform</div>
         </div>
+      </header>
 
-        <div className="flex items-center justify-center p-5 sm:p-8">
-          <div className="w-full max-w-md">
-            <div className="lg:hidden flex justify-center mb-7"><Logo/></div>
+      <main className="landing-shell auth-main">
+        <section className="auth-story" aria-labelledby="auth-story-title">
+          <div className="landing-eyebrow">{copy.eyebrow}</div>
+          <h1 id="auth-story-title">{copy.headline}</h1>
+          <p>{copy.intro}</p>
+          <div className="auth-story-note"><span className="auth-story-note-icon">          <Icon name="bar-chart-3" size={17}/></span>{copy.note}</div>
+        </section>
 
-            <div className="rounded-[28px] p-6 sm:p-8 glass" style={{border:`1px solid ${C.border}`,boxShadow:"0 30px 100px rgba(0,0,0,.35)"}}>
-              <div className="mb-6">
-                <Lamp isOn={lampOn} onPull={pullLamp} pulling={pulling}/>
-              </div>
-
-              <div className="text-center mb-6">
-                <div style={{fontFamily:C.heading,fontSize:23,fontWeight:700}}>{mode==="register"?"Create your account":"Welcome back"}</div>
-                <div style={{fontSize:12.5,color:C.muted,marginTop:5}}>
-                  {mode==="register"?"Start turning food data into smarter decisions.":"Continue managing your food intelligence."}
-                </div>
-              </div>
-
-              <form onSubmit={submit} className="flex flex-col gap-4">
-                {mode==="register" && (
-                  <>
-                    <Field label="Full Name" value={name} onChange={setName} placeholder="Arnur Adilhanov" icon="user"/>
-                    <Field label="Phone Number" value={phone} onChange={setPhone} placeholder="+7 777 123 45 67" type="tel" icon="phone"/>
-                  </>
-                )}
-                <Field label="Email Address" value={email} onChange={setEmail} placeholder="manager@EcoBite.kz" type="email" icon="mail"/>
-                <Field label="Password" value={password} onChange={setPassword} placeholder="••••••••" type="password" icon="lock"/>
-
-                {error && (
-                  <div className="px-3 py-2.5 rounded-xl" style={{background:"rgba(226,88,79,.08)",border:"1px solid rgba(226,88,79,.22)",color:C.red,fontSize:12}}>
-                    {error}
-                  </div>
-                )}
-
-                <Button type="submit" disabled={busy} className="w-full mt-1" icon={mode==="register"?"arrow-right":"log-in"}>
-                  {mode==="register"?"Create EcoBite Account":"Sign In"}
-                </Button>
-              </form>
-
-              <div className="flex items-center gap-3 my-6">
-                <div className="h-px flex-1" style={{background:C.border}}></div>
-                <span style={{fontSize:10,color:C.muted}}>OR</span>
-                <div className="h-px flex-1" style={{background:C.border}}></div>
-              </div>
-
-              <button onClick={()=>{setMode(mode==="register"?"login":"register");setError("");}}
-                className="w-full text-center cursor-pointer" style={{fontSize:12.5,color:C.muted}}>
-                {mode==="register" ? <>Already have an account? <b style={{color:C.accent}}>Sign In</b></> :
-                  <>New to EcoBite? <b style={{color:C.accent}}>Create Account</b></>}
+        <div className="auth-form-wrap">
+          <section className="auth-form-card" aria-labelledby="auth-form-title">
+            <h2 id="auth-form-title">{mode==="register"?copy.registerTitle:copy.loginTitle}</h2>
+            <p className="auth-form-lead">{mode==="register"?copy.registerLead:copy.loginLead}</p>
+            <form onSubmit={submit} className="auth-form-fields">
+              {mode==="register"&&<>
+                <Field id="auth-name" label={copy.name} value={name} onChange={setName} placeholder={copy.namePlaceholder} icon="user" autoComplete="name"/>
+                <PhoneField id="auth-phone" label={copy.phone} value={phone} onChange={setPhone} placeholder={copy.phonePlaceholder} icon="phone"/>
+              </>}
+              <Field id="auth-email" label={copy.email} value={email} onChange={setEmail} placeholder={copy.emailPlaceholder} type="email" icon="mail" autoComplete="email"/>
+              <Field id="auth-password" label={copy.password} value={password} onChange={setPassword} placeholder={copy.passwordPlaceholder} type="password" icon="lock" autoComplete={mode==="register"?"new-password":"current-password"} showPasswordLabel={copy.showPassword} hidePasswordLabel={copy.hidePassword}/>
+              {error&&<div className="auth-error" role="alert">{error}</div>}
+              <button type="submit" disabled={busy} className="auth-submit">
+                <Icon name={mode==="register"?"arrow-right":"log-in"} size={16}/>
+                {busy?copy.busy:mode==="register"?copy.registerButton:copy.loginButton}
               </button>
-            </div>
-
-            <div className="text-center mt-5" style={{fontSize:10.5,color:C.muted}}>
-              Connected to Supabase · PostgreSQL
-            </div>
-          </div>
+            </form>
+            <div className="auth-divider"><span>{copy.separator}</span></div>
+            <button type="button" onClick={()=>{setMode(mode==="register"?"login":"register");setError("");}} className="auth-switch">
+              {mode==="register"?<>{copy.hasAccount} <strong>{copy.switchLogin}</strong></>:<>{copy.noAccount} <strong>{copy.switchRegister}</strong></>}
+            </button>
+          </section>
         </div>
+      </main>
+    </div>
+  );
+}
+
+function Field({id,label,value,onChange,placeholder,type="text",icon,autoComplete,showPasswordLabel,hidePasswordLabel}) {
+  const [passwordVisible,setPasswordVisible]=useState(false);
+  const inputType=type==="password"&&passwordVisible?"text":type;
+  return (
+    <div>
+      <label className="auth-field-label" htmlFor={id}>{label}</label>
+      <div className="relative mt-1.5">
+        <div className="auth-field-icon absolute left-3 top-1/2 -translate-y-1/2"><Icon name={icon} size={15} color={C.muted}/></div>
+        <input id={id} type={inputType} value={value} placeholder={placeholder} autoComplete={autoComplete} onChange={e=>onChange(e.target.value)}
+          className={`auth-field-input w-full pl-10 ${type==="password"?"pr-12":"pr-4"} py-3 rounded-xl outline-none`}
+          style={{background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:14,minHeight:46}}/>
+        {type==="password"&&<button type="button" className="auth-password-toggle" aria-label={passwordVisible?hidePasswordLabel:showPasswordLabel} title={passwordVisible?hidePasswordLabel:showPasswordLabel} onClick={()=>setPasswordVisible(visible=>!visible)}>
+          <Icon name={passwordVisible?"eye-off":"eye"} size={16}/>
+        </button>}
       </div>
     </div>
   );
 }
 
-function Field({label,value,onChange,placeholder,type="text",icon}) {
+function normalizePhoneDigits(value) {
+  const digits=value.replace(/\D/g,"");
+  const hasExplicitCountryCode=/^\s*\+7/.test(value);
+  const hasCountryPrefix=hasExplicitCountryCode||(digits[0]==="8"&&digits.length>=10)||(digits[0]==="7"&&digits.length>10);
+  const localDigits=hasCountryPrefix?digits.slice(1):digits;
+  return localDigits.slice(0,10);
+}
+
+function formatPhoneDigits(digits) {
+  if(!digits) return "";
+  let formatted=`(${digits.slice(0,3)}`;
+  if(digits.length>=3) formatted+=") ";
+  if(digits.length>3) formatted+=digits.slice(3,6);
+  if(digits.length>6) formatted+=`-${digits.slice(6,8)}`;
+  if(digits.length>8) formatted+=`-${digits.slice(8,10)}`;
+  return formatted;
+}
+
+function PhoneField({id,label,value,onChange,placeholder,icon}) {
+  const inputRef=useRef(null);
+  const pendingCaret=useRef(null);
+  const formattedValue=formatPhoneDigits(value);
+
+  useLayoutEffect(()=>{
+    if(pendingCaret.current===null||!inputRef.current) return;
+    const digitCount=pendingCaret.current;
+    let position=0;
+    let seen=0;
+    while(position<formattedValue.length&&seen<digitCount) {
+      if(/\d/.test(formattedValue[position])) seen++;
+      position++;
+    }
+    inputRef.current.setSelectionRange(position,position);
+    pendingCaret.current=null;
+  },[formattedValue]);
+
+  const handleChange=e=>{
+    const rawValue=e.target.value;
+    const digitsBeforeCaret=rawValue.slice(0,e.target.selectionStart).replace(/\D/g,"");
+    const allDigits=rawValue.replace(/\D/g,"");
+    const hasCountryPrefix=/^\s*\+7/.test(rawValue)||(allDigits[0]==="8"&&allDigits.length>=10)||(allDigits[0]==="7"&&allDigits.length>10);
+    pendingCaret.current=Math.min(10,Math.max(0,digitsBeforeCaret.length-(hasCountryPrefix?1:0)));
+    onChange(normalizePhoneDigits(rawValue));
+  };
+
   return (
     <div>
-      <label style={{fontSize:11.5,color:C.muted}}>{label}</label>
+      <label className="auth-field-label" htmlFor={id}>{label}</label>
       <div className="relative mt-1.5">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2"><Icon name={icon} size={15} color={C.muted}/></div>
-        <input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 rounded-xl outline-none"
-          style={{background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:13}}/>
+        <div className="auth-field-icon absolute left-3 top-1/2 -translate-y-1/2"><Icon name={icon} size={15} color={C.muted}/></div>
+        <span className="auth-field-prefix absolute left-10 top-1/2 -translate-y-1/2" aria-hidden="true">+7</span>
+        <input ref={inputRef} id={id} type="tel" inputMode="tel" autoComplete="tel" value={formattedValue} placeholder={placeholder}
+          aria-label={label} onChange={handleChange} onBlur={()=>{pendingCaret.current=null}}
+          className="auth-field-input w-full pl-16 pr-4 py-3 rounded-xl outline-none"
+          style={{background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:14,minHeight:46}}/>
       </div>
     </div>
   );
@@ -469,22 +1087,21 @@ function Field({label,value,onChange,placeholder,type="text",icon}) {
 
 function RoleSelect({onPick,user,theme,toggleTheme}) {
   const roles=[
-    {id:"kitchen",label:"Kitchen Staff",desc:"Record production, sales, waste and daily food measurements.",icon:"chef-hat",tag:"OPERATIONS"},
-    {id:"manager",label:"Manager",desc:"Monitor analytics, financial impact, predictions and goals.",icon:"layout-dashboard",tag:"DECISIONS"},
-    {id:"admin",label:"Admin",desc:"Manage users, cafeterias, permissions and system activity.",icon:"shield-check",tag:"CONTROL"},
+    {id:"kitchen",label:"Kitchen",desc:"Production, sales and waste.",icon:"chef-hat"},
+    {id:"manager",label:"Manager",desc:"Daily totals and reports.",icon:"layout-dashboard"},
+    {id:"admin",label:"Admin",desc:"Users and access.",icon:"shield-check"},
   ];
   const isAdmin=!!(user && user.role==="admin");
   const [hover,setHover]=useState(null);
   const [denied,setDenied]=useState("");
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-5 soft-grid" style={{background:C.bg}}>
+    <div className="workspace-app workspace-role-picker min-h-screen flex items-center justify-center p-5" style={workspaceThemeStyle(theme)}>
       <div className="fixed top-4 right-4 z-20"><ThemeToggle theme={theme} onToggle={toggleTheme}/></div>
       <div className="w-full max-w-5xl">
         <div className="flex justify-center mb-9"><Logo/></div>
         <div className="text-center mb-8">
-          <div style={{fontFamily:C.heading,fontSize:29,fontWeight:700}}>Choose your workspace</div>
-          <p style={{fontSize:13,color:C.muted,marginTop:7}}>Select the role that matches how you work with EcoBite.</p>
+          <div className="workspace-page-heading" style={{fontFamily:C.heading,fontSize:29,fontWeight:700}}>Choose a workspace</div>
         </div>
 
         <div className="grid md:grid-cols-3 gap-4">
@@ -493,15 +1110,17 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
               className={"text-left rounded-3xl p-6 transition-all duration-300 "+((r.id==="admin" && !isAdmin)?"cursor-not-allowed":"hover:-translate-y-1 cursor-pointer")}
               style={{
                 background:(hover===r.id && !(r.id==="admin" && !isAdmin))?C.hover:C.surface,
-                border:`1px solid ${(hover===r.id && !(r.id==="admin" && !isAdmin))?"rgba(143,209,79,.42)":C.border}`,
-                boxShadow:(hover===r.id && !(r.id==="admin" && !isAdmin))?"0 25px 70px rgba(0,0,0,.28)":"none",
+                border:`1px solid ${(hover===r.id && !(r.id==="admin" && !isAdmin))?`${C.accent}66`:C.border}`,
+                boxShadow:(hover===r.id && !(r.id==="admin" && !isAdmin))
+                  ?theme==="dark"?"0 18px 48px rgba(0,0,0,.3)":"0 18px 48px rgba(27,48,36,.1)"
+                  :theme==="dark"?"0 8px 24px rgba(0,0,0,.2)":"0 8px 24px rgba(27,48,36,.035)",
                 opacity:(r.id==="admin" && !isAdmin)?0.55:1
               }}>
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{background:"rgba(143,209,79,.09)"}}>
+                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{background:`${C.accent}14`}}>
                   <Icon name={r.icon} size={22} color={C.accent}/>
                 </div>
-                <span style={{fontSize:9,color:C.muted,fontWeight:700,letterSpacing:1.2}}>{r.tag}</span>
+                <Icon name="arrow-up-right" size={16} color={C.muted}/>
               </div>
               <div className="mt-7" style={{fontFamily:C.heading,fontSize:17,fontWeight:700}}>{r.label}</div>
               <p className="mt-2" style={{fontSize:12,color:C.muted,lineHeight:1.65,minHeight:58}}>{r.desc}</p>
@@ -512,7 +1131,7 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
           ))}
         </div>
 
-        {denied && <div className="text-center mt-5" style={{fontSize:13,fontWeight:700,color:"#c0392b"}}>{denied}</div>}
+        {denied && <div className="text-center mt-5" style={{fontSize:13,fontWeight:700,color:C.red}}>{denied}</div>}
 
         <div className="text-center mt-7" style={{fontSize:11,color:C.muted}}>
           Signed in as <span style={{color:C.text}}>{user?.name||"User"}</span> · You can change role later
@@ -525,15 +1144,14 @@ function RoleSelect({onPick,user,theme,toggleTheme}) {
 /* ---------------- LAYOUT ---------------- */
 
 const NAV=[
-  {id:"dashboard",label:"Dashboard",icon:"layout-dashboard"},
+  {id:"dashboard",label:"Overview",icon:"layout-dashboard"},
   {id:"production",label:"Production",icon:"chef-hat"},
   {id:"sales",label:"Sales",icon:"shopping-cart"},
-  {id:"waste",label:"Waste Log",icon:"trash-2"},
+  {id:"waste",label:"Waste",icon:"trash-2"},
   {id:"inventory",label:"Inventory",icon:"package"},
-  {id:"recommendation",label:"Smart Recommendation",icon:"brain-circuit"},
-  {id:"environment",label:"Environmental Impact",icon:"globe-2"},
-  {id:"analytics",label:"Reports & Analytics",icon:"bar-chart-3"},
-  {id:"admin",label:"Administration",icon:"shield-check"},
+  {id:"recommendation",label:"Plan",icon:"clipboard-list"},
+  {id:"analytics",label:"Reports",icon:"bar-chart-3"},
+  {id:"admin",label:"Team",icon:"users"},
 ];
 
 function Sidebar({active,setActive,role,onLogout,onChangeRole}) {
@@ -551,7 +1169,7 @@ function Sidebar({active,setActive,role,onLogout,onChangeRole}) {
         {visible.map(item=>(
           <button key={item.id} onClick={()=>setActive(item.id)}
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-left cursor-pointer transition-all"
-            style={{background:active===item.id?"rgba(143,209,79,.10)":"transparent",color:active===item.id?C.accent:C.muted,border:`1px solid ${active===item.id?"rgba(143,209,79,.15)":"transparent"}`}}>
+            style={{background:active===item.id?`${C.accent}14`:"transparent",color:active===item.id?C.accent:C.muted,border:`1px solid ${active===item.id?`${C.accent}24`:"transparent"}`}}>
             <Icon name={item.icon} size={17}/>
             <span style={{fontSize:12.5,fontWeight:active===item.id?600:500}}>{item.label}</span>
           </button>
@@ -602,20 +1220,16 @@ function MobileNav({active,setActive,role}) {
 function TopBar({user,role,onChangeRole,onLogout}) {
   const {cafes,cafeId,setCafeId,theme,toggleTheme}=useContext(Ctx);
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3.5" style={{background:C.bar,backdropFilter:"blur(16px)",borderBottom:`1px solid ${C.border}`}}>
+    <header className="workspace-topbar sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 py-3.5" style={{background:C.bar,backdropFilter:"blur(16px)",borderBottom:`1px solid ${C.border}`}}>
       <div className="lg:hidden"><Logo compact/></div>
       <div className="hidden lg:block">
         <div style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>EcoBite / {role.toUpperCase()}</div>
       </div>
       <div className="flex items-center gap-2.5">
         <select value={cafeId||""} onChange={e=>setCafeId(Number(e.target.value))} className="px-3 py-2 rounded-xl outline-none cursor-pointer" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}>{cafes.map(c=><option key={c.cafe_id} value={c.cafe_id}>{c.name}</option>)}</select>
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full" style={{background:C.surface,border:`1px solid ${C.border}`,fontSize:10,color:C.muted}}>
-          <span className="w-1.5 h-1.5 rounded-full" style={{background:C.accent,boxShadow:`0 0 8px ${C.accent}`}}></span>
-          SYSTEM ONLINE
-        </div>
         <div className="hidden sm:block text-right">
           <div style={{fontSize:11,fontWeight:600}}>{user?.name||"User"}</div>
-          <div style={{fontSize:9,color:C.muted}}>{user?.email||"demo@EcoBite.kz"}</div>
+          {user?.email && <div style={{fontSize:10,color:C.muted}}>{user.email}</div>}
         </div>
         <ThemeToggle theme={theme} onToggle={toggleTheme}/>
         <button onClick={onChangeRole} title="Change role" className="w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.muted}}>
@@ -633,110 +1247,99 @@ function TopBar({user,role,onChangeRole,onLogout}) {
 
 const dlt=(c,p)=>(Number(p)>0)?`${Number(c)>=Number(p)?"+":"\u2212"}${Math.abs((Number(c)-Number(p))/Number(p)*100).toFixed(1)}%`:"\u2014";
 
-function Dashboard({stats,logs,setPage}) {
-  const {snap}=useContext(Ctx);
+function Dashboard({stats,setPage,role}) {
+  const {snap,cafeId}=useContext(Ctx);
+  const [activity]=useQuery(async()=>{
+    if(!cafeId||role==="admin") return [];
+    const [productionResult,wasteResult]=await Promise.all([
+      sb.from("production_batches").select("batch_id,portions,created_at,food_items!inner(name,cafe_id)").eq("food_items.cafe_id",cafeId).order("created_at",{ascending:false}).limit(5),
+      sb.from("waste_logs").select("log_id,weight_kg,reason,created_at,food_items(name)").eq("cafe_id",cafeId).order("created_at",{ascending:false}).limit(5),
+    ]);
+    const production=need(productionResult).map(row=>({id:`production-${row.batch_id}`,type:"Production",item:row.food_items.name,amount:`${row.portions} portions`,createdAt:row.created_at}));
+    const waste=need(wasteResult).map(row=>({id:`waste-${row.log_id}`,type:"Waste",item:row.food_items?.name||"Food item",amount:`${Number(row.weight_kg).toFixed(1)} kg`,createdAt:row.created_at}));
+    return [...production,...waste].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,6);
+  },[cafeId,role]);
   const prev=snap.prev||{};
-  const goal=snap.goal||{progress:0,target:5,rate:0};
   const tr=snap.trend||[];
   const trA=tr.slice(0,7).reduce((a,b)=>a+b,0), trB=tr.slice(7).reduce((a,b)=>a+b,0);
   const trPct=trA>0?Math.abs((trB-trA)/trA*100).toFixed(0):"0";
-  const trText=`${trB<=trA?"\u2193":"\u2191"} ${trPct}% vs previous 7 days`;
-  const wasteRate=((stats.wasteKg/((stats.preparedKg||100)))*100).toFixed(1);
-  const avoided=Math.max(0,100-stats.wasteRate);
-  const top=[...FOOD_ITEMS].sort((a,b)=>b.wasteKg-a.wasteKg)[0]||{name:"—",prepared:0,sold:0};
+  const trText=tr.length>=14&&tr.some(v=>Number(v)>0)?`${trB<=trA?"↓":"↑"} ${trPct}% vs prior week`:"No trend yet";
+  const wasteItems=[...FOOD_ITEMS].filter(x=>Number(x.wasteKg)>0).sort((a,b)=>Number(b.wasteKg)-Number(a.wasteKg));
+  const top=wasteItems[0];
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Today" title="Food Intelligence Dashboard"
-        description="One place to see what was prepared, sold, wasted and what should happen next."
-        action={<Button icon="plus" onClick={()=>setPage("production")}>Record Food</Button>}/>
+      <SectionTitle eyebrow="Today" title="Overview"
+        description="Production, sales and waste."
+        action={role==="admin"?<div className="flex gap-2"><Button onClick={()=>setPage("inventory")}>Inventory</Button><Button variant="ghost" onClick={()=>setPage("analytics")}>Reports</Button></div>:<div className="flex gap-2"><Button onClick={()=>setPage("production")}>Add production</Button><Button variant="ghost" onClick={()=>setPage("waste")}>Log waste</Button></div>}/>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
         <StatCard icon="chef-hat" label="Prepared Today" value={`${stats.prepared} portions`} sub={dlt(stats.prepared,prev.prepared)} accent={C.accent}/>
         <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold} portions`} sub={dlt(stats.sold,prev.sold)} accent={C.amber}/>
         <StatCard icon="trash-2" label="Food Waste" value={`${stats.wasteKg.toFixed(1)} kg`} sub={dlt(stats.wasteKg,prev.wasteKg)} accent={C.red} onClick={()=>setPage("waste")}/>
-        <StatCard icon="trending-down" label="Waste Rate" value={`${stats.wasteRate}%`} sub="target < 10%" accent={C.blue}/>
+        <StatCard icon="trending-down" label="Waste Rate" value={stats.preparedKg>0?`${stats.wasteRate}%`:"—"} sub={stats.preparedKg>0?"of prepared weight":"record batch weights"} accent={C.blue}/>
       </div>
 
       <div className="grid xl:grid-cols-[1.45fr_.75fr] gap-4 mt-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
           <div className="flex items-center justify-between mb-6">
             <div>
-              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:15}}>14-Day Waste Trend</div>
-              <div style={{fontSize:11,color:C.muted,marginTop:3}}>Estimated total food waste per day</div>
+              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:15}}>Waste · 14 days</div>
             </div>
-            <div className="px-2.5 py-1.5 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10}}>{trText}</div>
+            <div className="px-2.5 py-1.5 rounded-lg" style={{background:`${C.accent}14`,color:C.accent,fontSize:10}}>{trText}</div>
           </div>
           <MiniChart/>
         </div>
 
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:"rgba(143,209,79,.1)"}}><Icon name="brain-circuit" size={16} color={C.accent}/></div>
             <div>
-              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:14}}>Today's Smart Insight</div>
-              <div style={{fontSize:10,color:C.muted}}>Based on recent records</div>
+              <div style={{fontFamily:C.heading,fontWeight:600,fontSize:15}}>Top waste item</div>
             </div>
           </div>
-          <div className="mt-5 p-4 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}>
-            <div style={{fontSize:13,lineHeight:1.65}}>
-              <b style={{color:C.accent}}>{top.name}</b> has the highest waste today. The system suggests preparing <b>{Math.round(top.sold*1.08)} portions</b> tomorrow instead of {top.prepared}.
-            </div>
-            <div className="flex items-center gap-2 mt-4" style={{fontSize:10.5,color:C.muted}}>
-              <Icon name="sparkles" size={13} color={C.accent}/> Estimated reduction: <b style={{color:C.accent}}>~{Math.max(0,(top.prepared-Math.round(top.sold*1.08))*((stats.preparedKg||0)/Math.max(stats.prepared||1,1))).toFixed(1)} kg waste/day</b>
-            </div>
+          <div className="mt-5">
+            {top ? <><div style={{fontSize:19,fontWeight:600,letterSpacing:"-.04em"}}>{top.name}</div><div className="mt-1" style={{fontSize:13,color:C.muted}}>{Number(top.wasteKg).toFixed(1)} kg today</div></> : <div style={{fontSize:13,color:C.muted}}>No waste recorded today.</div>}
           </div>
-          <Button className="w-full mt-3" variant="subtle" icon="arrow-right" onClick={()=>setPage("recommendation")}>Open Recommendation</Button>
+          <Button className="w-full mt-4" variant="subtle" onClick={()=>setPage("recommendation")}>Plan production</Button>
         </div>
-      </div>
-
-      <div className="grid lg:grid-cols-3 gap-4 mt-4">
-        <ImpactCard icon="coins" title="Financial Impact" value={`${Math.round((snap.stats&&snap.stats.loss)||0).toLocaleString()} ₸`} label="estimated daily food cost lost" accent={C.amber}/>
-        <ImpactCard icon="cloud-off" title="Environmental Impact" value={`${(stats.wasteKg*2.4).toFixed(1)} kg CO₂e`} label="illustrative avoided footprint" accent={C.blue}/>
-        <ImpactCard icon="target" title="Reduction Goal" value={`${goal.progress}%`} label={`30-day waste rate ${goal.rate}% \u00b7 target \u2264 ${goal.target}%`} accent={C.accent} progress={goal.progress}/>
       </div>
 
       <div className="p-5 rounded-2xl mt-4" style={{background:C.surface,border:`1px solid ${C.border}`}}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Highest Waste Items</div>
-            <div style={{fontSize:11,color:C.muted}}>Where tomorrow's production should change first</div>
+            <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Waste by item</div>
           </div>
-          <button onClick={()=>setPage("analytics")} className="cursor-pointer" style={{fontSize:11,color:C.accent}}>View report →</button>
+          <button onClick={()=>setPage("analytics")} className="cursor-pointer" style={{fontSize:12,color:C.accent}}>View report</button>
         </div>
         <div className="flex flex-col gap-3">
-          {[...FOOD_ITEMS].sort((a,b)=>b.wasteKg-a.wasteKg).slice(0,4).map((f,i)=>(
+          {wasteItems.slice(0,4).map(f=>(
             <div key={f.id} className="flex items-center gap-3">
-              <div className="w-7 text-center" style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>0{i+1}</div>
               <div className="flex-1">
                 <div className="flex justify-between mb-1.5"><span style={{fontSize:12.5,fontWeight:600}}>{f.name}</span><span style={{fontFamily:C.mono,fontSize:10,color:C.red}}>{f.wasteKg} kg</span></div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{background:C.raised}}>
-                  <div className="h-full rounded-full progress-fill" style={{width:`${Math.min(100,f.wasteKg/7.2*100)}%`,background:C.red}}></div>
+                  <div className="h-full rounded-full progress-fill" style={{width:`${Math.min(100,Number(f.wasteKg)/Math.max(...wasteItems.map(x=>Number(x.wasteKg)),1)*100)}%`,background:C.red}}></div>
                 </div>
               </div>
-              <span className="w-12 text-right" style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>{Math.round(f.waste/f.prepared*100)}%</span>
             </div>
           ))}
+          {!wasteItems.length && <div className="py-5" style={{fontSize:13,color:C.muted}}>No waste recorded.</div>}
         </div>
       </div>
 
-      <div className="grid xl:grid-cols-[.8fr_1.2fr] gap-4 mt-4">
-        <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid rgba(226,88,79,.20)`}}>
-          <div className="flex items-center justify-between"><div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Smart Alerts</div><div style={{fontSize:11,color:C.muted,marginTop:3}}>Issues that need attention today</div></div><span className="px-2 py-1 rounded-lg" style={{background:"rgba(226,88,79,.08)",color:C.red,fontSize:9}}>3 active</span></div>
-          <div className="flex flex-col gap-3 mt-5">
-            {[
-              ["triangle-alert","Waste Risk","Chicken Rice is above the safe production range.",C.red,"recommendation"],
-              ["clock-3","Expiry Alert","Chicken Breast and Cream should be used first.",C.amber,"inventory"],
-              ["trending-up","Waste Increase","Lunch-period waste is trending above the weekly average.",C.blue,"analytics"]
-            ].map(([ic,t,d,c,p])=><button key={t} onClick={()=>setPage(p)} className="text-left p-3 rounded-xl cursor-pointer" style={{background:C.raised,border:`1px solid ${C.border}`}}><div className="flex gap-3"><Icon name={ic} size={16} color={c}/><div><div style={{fontSize:11,fontWeight:700}}>{t}</div><div style={{fontSize:9.5,color:C.muted,lineHeight:1.5,marginTop:2}}>{d}</div></div></div></button>)}
+      <div className="p-5 rounded-2xl mt-4" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Recent Activity</div>
           </div>
+          {role==="admin" && <button onClick={()=>setPage("analytics")} className="cursor-pointer" style={{fontSize:11,color:C.accent}}>Open reports →</button>}
         </div>
-        <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center justify-between"><div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Menu Performance Matrix</div><div style={{fontSize:11,color:C.muted,marginTop:3}}>Sales vs waste — decide what to keep, optimize or reduce</div></div><span className="px-2 py-1 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:9}}>15 items</span></div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">
-            {[["Keep","High sales · Low waste",C.accent,"check-circle"],["Optimize","High sales · High waste",C.amber,"sliders-horizontal"],["Review","Low sales · Low waste",C.blue,"search"],["Reduce","Low sales · High waste",C.red,"arrow-down-right"]].map(([t,d,c,ic])=><div key={t} className="p-3 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}><Icon name={ic} size={15} color={c}/><div style={{fontSize:10.5,fontWeight:700,marginTop:7}}>{t}</div><div style={{fontSize:8.5,color:C.muted,lineHeight:1.4,marginTop:2}}>{d}</div></div>)}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">{FOOD_ITEMS.slice(0,8).map(f=>{const highSales=f.sold/f.prepared>=.78, highWaste=f.waste/f.prepared>=.18; const label=highSales?(highWaste?"Optimize":"Keep"):(highWaste?"Reduce":"Review"); const color=label==="Keep"?C.accent:label==="Optimize"?C.amber:label==="Reduce"?C.red:C.blue; return <span key={f.id} className="px-2.5 py-1.5 rounded-lg" style={{background:`${color}12`,color,fontSize:9}}>{f.name} · {label}</span>})}</div>
-        </div>
+        {role==="admin" ? <div className="py-4" style={{fontSize:13,color:C.muted}}>See activity in Reports.</div> :
+          activity.length ? <div className="divide-y" style={{borderColor:C.border}}>{activity.map(row=>(
+            <div key={row.id} className="flex items-center gap-3 py-3" style={{borderColor:C.border}}>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{background:row.type==="Waste"?`${C.red}17`:`${C.accent}1a`}}><Icon name={row.type==="Waste"?"trash-2":"chef-hat"} size={16} color={row.type==="Waste"?C.red:C.accent}/></div>
+              <div className="flex-1 min-w-0"><div className="truncate" style={{fontSize:12,fontWeight:600}}>{row.item}</div><div style={{fontSize:10,color:C.muted}}>{row.type}</div></div>
+              <div className="text-right shrink-0"><div style={{fontFamily:C.mono,fontSize:11}}>{row.amount}</div><div style={{fontSize:10,color:C.muted}}>{fmt(row.createdAt)}</div></div>
+            </div>
+          ))}</div> : <div className="py-5" style={{fontSize:13,color:C.muted}}>No recent activity.</div>}
       </div>
     </div>
   );
@@ -745,87 +1348,92 @@ function Dashboard({stats,logs,setPage}) {
 function MiniChart() {
   const {snap}=useContext(Ctx);
   const values=snap.trend&&snap.trend.length?snap.trend:[0];
+  if(!values.some(v=>Number(v)>0)) return <div className="h-44 flex items-center justify-center" style={{fontSize:13,color:C.muted}}>No trend yet.</div>;
   const max=Math.max(...values,1);
   return (
-    <div className="h-44 flex items-end gap-2">
+    <div className="h-44 flex items-end gap-2" role="img" aria-label="Recorded food waste over the last 14 days">
       {values.map((v,i)=>(
         <div key={i} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
-          <div className="w-full max-w-8 rounded-t-lg chart-bar" style={{height:`${v/max*82}%`,background:i===values.length-1?C.accent:"rgba(143,209,79,.28)"}}></div>
-          <span style={{fontSize:8,color:C.muted}}>{i===13?"Today":`D${i+1}`}</span>
+          <div className="w-full max-w-8 rounded-t-lg chart-bar" style={{height:`${v/max*82}%`,background:i===values.length-1?C.accent:`${C.accent}47`}}></div>
         </div>
       ))}
     </div>
   );
 }
 
-function ImpactCard({icon,title,value,label,accent,progress}) {
+/* ---------------- PRODUCTION ---------------- */
+
+function MenuSetupNotice({section}) {
   return (
-    <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-      <div className="flex items-center gap-2">
-        <Icon name={icon} size={17} color={accent}/>
-        <span style={{fontSize:12,color:C.muted}}>{title}</span>
+    <div className="page-enter">
+      <SectionTitle title={section}/>
+      <div className="p-6 rounded-2xl flex items-start gap-3" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+        <Icon name="utensils" size={20} color={C.amber}/>
+        <div>
+          <div style={{fontWeight:700,fontSize:14}}>Menu not set up</div>
+          <p className="mt-1" style={{fontSize:12,color:C.muted,lineHeight:1.6}}>Ask an administrator to add menu items.</p>
+        </div>
       </div>
-      <div className="mt-4" style={{fontFamily:C.mono,fontSize:21,fontWeight:700}}>{value}</div>
-      <div className="mt-1" style={{fontSize:10.5,color:C.muted}}>{label}</div>
-      {progress!==undefined && <div className="mt-4 h-1.5 rounded-full overflow-hidden" style={{background:C.raised}}><div className="h-full rounded-full progress-fill" style={{width:`${progress}%`,background:accent}}></div></div>}
     </div>
   );
 }
 
-/* ---------------- PRODUCTION ---------------- */
-
-function Production({stats,setStats,toast}) {
+function Production({toast}) {
   const [item,setItem]=useState(()=>FOOD_ITEMS[0]?.name||"");
   const [qty,setQty]=useState("");
   const [weight,setWeight]=useState("");
   const [note,setNote]=useState("");
+  const [saving,setSaving]=useState(false);
   const {cafeId,reload}=useContext(Ctx);
   const [records,reloadRec]=useQuery(async()=>need(await sb.from("production_batches").select("batch_id,portions,weight_kg,created_at,food_items!inner(name,cafe_id)").eq("food_items.cafe_id",cafeId).order("created_at",{ascending:false}).limit(15)).map(r=>({id:r.batch_id,item:r.food_items.name,qty:r.portions,weight:Number(r.weight_kg),time:fmt(r.created_at)})),[cafeId]);
-  const add=async()=>{
-    if(!qty || Number(qty)<=0) return;
-    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.");
+  const add=async(e)=>{
+    e?.preventDefault();
+    if(saving) return;
+    if(!Number.isFinite(Number(qty)) || Number(qty)<=0) return toast("Enter a portion count above zero.","error");
+    if(weight && (!Number.isFinite(Number(weight)) || Number(weight)<=0)) return toast("Enter a batch weight above zero.","error");
+    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.","error");
+    setSaving(true);
     try{
       need(await sb.from("production_batches").insert({item_id:it.id,portions:Number(qty),weight_kg:Number(weight)||0,note}));
       setQty("");setWeight("");setNote("");
       await reloadRec();await reload();
-      toast("Production batch recorded successfully.");
-    }catch(e){toast(e.message)}
+      toast("Batch saved.");
+    }catch(e){toast(e.message,"error")}finally{setSaving(false)}
   };
+
+  if(!FOOD_ITEMS.length) return <MenuSetupNotice section="Production"/>;
 
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Operations" title="Production Tracking" description="Measure exactly what the kitchen prepares — every batch becomes useful data."/>
+      <SectionTitle eyebrow="Production" title="Production" description="Record today's batches."/>
       <div className="grid xl:grid-cols-[.8fr_1.2fr] gap-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center gap-2 mb-5"><Icon name="scan-line" size={18} color={C.accent}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Register Prepared Food</h2></div>
-          <div className="flex flex-col gap-4">
-            <SelectField label="Food Item" value={item} onChange={setItem} options={FOOD_ITEMS.map(x=>x.name)}/>
-            <InputField label="Prepared Portions" value={qty} onChange={setQty} placeholder="e.g. 40" type="number"/>
-            <InputField label="Total Batch Weight (kg)" value={weight} onChange={setWeight} placeholder="e.g. 24.0" type="number"/>
-            <InputField label="Optional Note" value={note} onChange={setNote} placeholder="Breakfast rush / normal day..."/>
-            <Button onClick={add} icon="plus">Add Production Batch</Button>
-          </div>
-          <div className="mt-5 p-3 rounded-xl" style={{background:C.raised,fontSize:10.5,color:C.muted,lineHeight:1.6}}>
-            <Icon name="info" size={13} color={C.accent}/> Record the quantity before service starts. Later, sales and waste records can be compared with this batch.
-          </div>
+          <div className="flex items-center gap-2 mb-5"><Icon name="scan-line" size={18} color={C.accent}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Add batch</h2></div>
+          <form onSubmit={add} className="flex flex-col gap-4">
+            <SelectField label="Item" value={item} onChange={setItem} options={FOOD_ITEMS.map(x=>x.name)}/>
+            <InputField label="Portions" value={qty} onChange={setQty} placeholder="40" type="number"/>
+            <InputField label="Batch weight (kg)" value={weight} onChange={setWeight} placeholder="24" type="number"/>
+            <InputField label="Note (optional)" value={note} onChange={setNote} placeholder=""/>
+            <Button type="submit" icon="plus" disabled={saving}>{saving?"Saving…":"Save batch"}</Button>
+          </form>
         </div>
 
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
           <div className="flex items-center justify-between mb-5">
-            <div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Today's Production</h2><p style={{fontSize:11,color:C.muted}}>Latest recorded kitchen batches</p></div>
-            <span className="px-2.5 py-1 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10}}>{records.length} batches</span>
+            <div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Recent batches</h2></div>
+            <span style={{fontSize:12,color:C.muted}}>{records.length}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead><tr style={{borderBottom:`1px solid ${C.border}`,color:C.muted,fontSize:9}}>
-                <th className="text-left pb-3 font-medium">FOOD</th><th className="text-right pb-3 font-medium">PORTIONS</th><th className="text-right pb-3 font-medium">WEIGHT</th><th className="text-right pb-3 font-medium">TIME</th>
+                <th className="text-left pb-3 font-medium">ITEM</th><th className="text-right pb-3 font-medium">PORTIONS</th><th className="text-right pb-3 font-medium">WEIGHT</th><th className="text-right pb-3 font-medium">TIME</th>
               </tr></thead>
-              <tbody>{records.map(r=><tr key={r.id} style={{borderBottom:`1px solid ${C.border}`}}>
+              <tbody>{records.length?records.map(r=><tr key={r.id} style={{borderBottom:`1px solid ${C.border}`}}>
                 <td className="py-3" style={{fontSize:12,fontWeight:600}}>{r.item}</td>
                 <td className="py-3 text-right" style={{fontFamily:C.mono,fontSize:11}}>{r.qty}</td>
                 <td className="py-3 text-right" style={{fontFamily:C.mono,fontSize:11,color:C.muted}}>{r.weight?`${r.weight} kg`:"—"}</td>
                 <td className="py-3 text-right" style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>{r.time}</td>
-              </tr>)}</tbody>
+              </tr>):<tr><td colSpan="4" className="py-6" style={{color:C.muted,fontSize:13}}>No batches yet.</td></tr>}</tbody>
             </table>
           </div>
         </div>
@@ -836,49 +1444,55 @@ function Production({stats,setStats,toast}) {
 
 /* ---------------- SALES ---------------- */
 
-function Sales({stats,setStats,toast}) {
+function Sales({toast,stats}) {
   const [item,setItem]=useState(()=>FOOD_ITEMS[0]?.name||"");
   const [qty,setQty]=useState("");
   const [price,setPrice]=useState(()=>FOOD_ITEMS[0]?.price||0);
+  const [saving,setSaving]=useState(false);
   const {cafeId,user,reload}=useContext(Ctx);
   const [records,reloadRec]=useQuery(async()=>need(await sb.from("order_items").select("order_item_id,quantity,price_at_order,orders(order_date),food_items!inner(name,cafe_id)").eq("food_items.cafe_id",cafeId).order("order_item_id",{ascending:false}).limit(15)).map(r=>({id:r.order_item_id,item:r.food_items.name,qty:r.quantity,revenue:r.quantity*Number(r.price_at_order),time:fmt(r.orders.order_date)})),[cafeId]);
-  const add=async()=>{
-    if(!qty || Number(qty)<=0) return;
-    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.");
+  const add=async(e)=>{
+    e?.preventDefault();
+    if(saving) return;
+    if(!Number.isFinite(Number(qty)) || Number(qty)<=0) return toast("Enter a portion count above zero.","error");
+    if(!Number.isFinite(Number(price)) || Number(price)<=0) return toast("Enter a price above zero.","error");
+    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.","error");
+    setSaving(true);
     try{
       need(await sb.rpc("record_sale",{p_user:user.user_id,p_item:it.id,p_qty:Number(qty),p_price:Number(price)}));
       setQty("");
       await reloadRec();await reload();
-      toast("Sales record added.");
-    }catch(e){toast(e.message)}
+      toast("Sale saved.");
+    }catch(e){toast(e.message,"error")}finally{setSaving(false)}
   };
+
+  if(!FOOD_ITEMS.length) return <MenuSetupNotice section="Sales"/>;
 
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Operations" title="Sales Tracking" description="Compare actual sales with production to identify unsold and overproduced food."/>
+      <SectionTitle eyebrow="Sales" title="Sales" description="Record today's sales."/>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 mb-4">
         <StatCard icon="shopping-bag" label="Sold Today" value={`${stats.sold}`} accent={C.accent}/>
         <StatCard icon="coins" label="Revenue" value={`${(stats.revenue||0).toLocaleString()} ₸`} accent={C.amber}/>
         <StatCard icon="package-x" label="Unsold Portions" value={`${Math.max(0,stats.prepared-stats.sold)}`} accent={C.red}/>
-        <StatCard icon="percent" label="Sell-through" value={`${Math.min(100,Math.round(stats.sold/Math.max(1,stats.prepared)*100))}%`} accent={C.blue}/>
+        <StatCard icon="percent" label="Sold / prepared" value={stats.prepared?`${Math.min(100,Math.round(stats.sold/stats.prepared*100))}%`:"—"} accent={C.blue}/>
       </div>
       <div className="grid xl:grid-cols-[.75fr_1.25fr] gap-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center gap-2 mb-5"><Icon name="shopping-cart" size={18} color={C.accent}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Register Sales</h2></div>
-          <div className="flex flex-col gap-4">
-            <SelectField label="Food Item" value={item} onChange={v=>{setItem(v);const f=FOOD_ITEMS.find(x=>x.name===v);if(f)setPrice(f.price)}} options={FOOD_ITEMS.map(x=>x.name)}/>
-            <InputField label="Quantity Sold" value={qty} onChange={setQty} placeholder="e.g. 28" type="number"/>
-            <InputField label="Selling Price / Portion (₸)" value={price} onChange={setPrice} placeholder="2600" type="number"/>
-            <Button onClick={add} icon="check">Record Sale</Button>
-          </div>
+          <div className="flex items-center gap-2 mb-5"><Icon name="shopping-cart" size={18} color={C.accent}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Add sale</h2></div>
+          <form onSubmit={add} className="flex flex-col gap-4">
+            <SelectField label="Item" value={item} onChange={v=>{setItem(v);const f=FOOD_ITEMS.find(x=>x.name===v);if(f)setPrice(f.price)}} options={FOOD_ITEMS.map(x=>x.name)}/>
+            <InputField label="Portions sold" value={qty} onChange={setQty} placeholder="28" type="number"/>
+            <InputField label="Price per portion (₸)" value={price} onChange={setPrice} placeholder="2600" type="number"/>
+            <Button type="submit" icon="check" disabled={saving}>{saving?"Saving…":"Save sale"}</Button>
+          </form>
         </div>
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="mb-4"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Sales Records</h2><p style={{fontSize:11,color:C.muted}}>Used later by the recommendation engine.</p></div>
-          <div className="flex flex-col">{records.slice(0,7).map(r=><div key={r.id} className="flex items-center gap-3 py-3" style={{borderBottom:`1px solid ${C.border}`}}>
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:C.raised}}><Icon name="receipt" size={14} color={C.muted}/></div>
-            <div className="flex-1"><div style={{fontSize:12,fontWeight:600}}>{r.item}</div><div style={{fontSize:9,color:C.muted}}>{r.time}</div></div>
-            <div className="text-right"><div style={{fontFamily:C.mono,fontSize:11}}>{r.qty} portions</div><div style={{fontFamily:C.mono,fontSize:9,color:C.accent}}>{r.revenue.toLocaleString()} ₸</div></div>
-          </div>)}</div>
+          <div className="mb-4"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Recent sales</h2></div>
+          <div className="flex flex-col">{records.length?records.slice(0,7).map(r=><div key={r.id} className="flex items-center gap-3 py-3" style={{borderBottom:`1px solid ${C.border}`}}>
+            <div className="flex-1"><div style={{fontSize:12,fontWeight:600}}>{r.item}</div><div style={{fontSize:10,color:C.muted}}>{r.time}</div></div>
+            <div className="text-right"><div style={{fontSize:12}}>{r.qty} portions</div><div style={{fontSize:11,color:C.accent}}>{r.revenue.toLocaleString()} ₸</div></div>
+          </div>):<div className="py-5" style={{color:C.muted,fontSize:13}}>No sales yet.</div>}</div>
         </div>
       </div>
     </div>
@@ -893,48 +1507,54 @@ function WasteLog({stats,toast}) {
   const [reason,setReason]=useState("Overproduction");
   const [stage,setStage]=useState("After service");
   const [note,setNote]=useState("");
+  const [saving,setSaving]=useState(false);
 
   const {cafeId,user,reload}=useContext(Ctx);
   const [logs,reloadRec]=useQuery(async()=>need(await sb.from("waste_logs").select("log_id,weight_kg,reason,stage,created_at,food_items(name)").eq("cafe_id",cafeId).order("created_at",{ascending:false}).limit(20)).map(r=>({id:r.log_id,item:r.food_items?.name||"—",amount:Number(r.weight_kg),reason:r.reason||"Other",stage:r.stage||"",time:fmt(r.created_at)})),[cafeId]);
-  const add=async()=>{
-    if(!amount || Number(amount)<=0) return;
-    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.");
+  const add=async(e)=>{
+    e?.preventDefault();
+    if(saving) return;
+    if(!Number.isFinite(Number(amount)) || Number(amount)<=0) return toast("Enter a weight above zero.","error");
+    const it=FOOD_ITEMS.find(x=>x.name===item); if(!it) return toast("Add menu items first.","error");
+    setSaving(true);
     try{
       need(await sb.from("waste_logs").insert({cafe_id:cafeId,item_id:it.id,weight_kg:Number(amount),reason,stage,waste_description:note,created_by:user.user_id}));
       setAmount("");setNote("");
       await reloadRec();await reload();
-      toast("Waste entry saved. Analytics updated.");
-    }catch(e){toast(e.message)}
+      toast("Waste saved.");
+    }catch(e){toast(e.message,"error")}finally{setSaving(false)}
   };
+
+  if(!FOOD_ITEMS.length) return <MenuSetupNotice section="Waste"/>;
 
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Critical Data" title="Waste Log" description="Every kilogram has a reason. Recording the reason makes prevention possible."
-        action={<div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{background:"rgba(226,88,79,.08)",border:"1px solid rgba(226,88,79,.18)",color:C.red,fontSize:10}}><Icon name="alert-triangle" size={14}/> {stats.wasteKg.toFixed(1)} kg today</div>}/>
+      <SectionTitle eyebrow="Waste" title="Waste" description="Record discarded food."
+        action={<div className="flex items-center gap-2 px-3 py-2 rounded-xl" style={{background:`${C.red}14`,border:`1px solid ${C.red}2e`,color:C.red,fontSize:10}}><Icon name="alert-triangle" size={14}/> {stats.wasteKg.toFixed(1)} kg today</div>}/>
       <div className="grid xl:grid-cols-[.82fr_1.18fr] gap-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center gap-2 mb-5"><Icon name="trash-2" size={18} color={C.red}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Log Food Waste</h2></div>
-          <div className="flex flex-col gap-4">
-            <SelectField label="Food Item" value={item} onChange={setItem} options={FOOD_ITEMS.map(x=>x.name)}/>
-            <InputField label="Waste Weight (kg)" value={amount} onChange={setAmount} placeholder="e.g. 2.4" type="number"/>
+          <div className="flex items-center gap-2 mb-5"><Icon name="trash-2" size={18} color={C.red}/><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Add waste</h2></div>
+          <form onSubmit={add} className="flex flex-col gap-4">
+            <SelectField label="Item" value={item} onChange={setItem} options={FOOD_ITEMS.map(x=>x.name)}/>
+            <InputField label="Weight (kg)" value={amount} onChange={setAmount} placeholder="2.4" type="number"/>
             <SelectField label="Reason" value={reason} onChange={setReason} options={["Overproduction","Expired","Spoiled","Burned","Preparation Waste","Customer Leftover","Damaged"]}/>
             <SelectField label="Stage" value={stage} onChange={setStage} options={["Preparation","Before service","After service","End of day","Storage"]}/>
-            <InputField label="Note" value={note} onChange={setNote} placeholder="Optional explanation..."/>
-            <Button variant="danger" onClick={add} icon="trash-2">Log Waste Entry</Button>
-          </div>
+            <InputField label="Note (optional)" value={note} onChange={setNote} placeholder=""/>
+            <Button type="submit" variant="danger" icon="trash-2" disabled={saving}>{saving?"Saving…":"Save waste"}</Button>
+          </form>
         </div>
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center justify-between mb-4"><div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Recent Waste Records</h2><p style={{fontSize:11,color:C.muted}}>These records feed analytics and recommendations.</p></div><span style={{fontFamily:C.mono,fontSize:10,color:C.muted}}>{logs.length} records</span></div>
+          <div className="flex items-center justify-between mb-4"><div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Recent entries</h2></div><span style={{fontSize:12,color:C.muted}}>{logs.length}</span></div>
           <div className="overflow-x-auto"><table className="w-full">
             <thead><tr style={{borderBottom:`1px solid ${C.border}`,fontSize:9,color:C.muted}}>
-              <th className="text-left pb-3">FOOD</th><th className="text-right pb-3">WEIGHT</th><th className="text-right pb-3">REASON</th><th className="text-right pb-3">TIME</th>
+              <th className="text-left pb-3">ITEM</th><th className="text-right pb-3">WEIGHT</th><th className="text-right pb-3">REASON</th><th className="text-right pb-3">TIME</th>
             </tr></thead>
-            <tbody>{logs.map(l=><tr key={l.id} style={{borderBottom:`1px solid ${C.border}`}}>
+            <tbody>{logs.length?logs.map(l=><tr key={l.id} style={{borderBottom:`1px solid ${C.border}`}}>
               <td className="py-3"><div style={{fontSize:11.5,fontWeight:600}}>{l.item}</div><div style={{fontSize:9,color:C.muted}}>{l.stage}</div></td>
               <td className="py-3 text-right" style={{fontFamily:C.mono,fontSize:11,color:C.red}}>{l.amount} kg</td>
               <td className="py-3 text-right"><span className="px-2 py-1 rounded-lg" style={{background:C.raised,color:C.muted,fontSize:9}}>{l.reason}</span></td>
               <td className="py-3 text-right" style={{fontFamily:C.mono,fontSize:9,color:C.muted}}>{l.time}</td>
-            </tr>)}</tbody>
+            </tr>):<tr><td colSpan="4" className="py-6" style={{color:C.muted,fontSize:13}}>No entries yet.</td></tr>}</tbody>
           </table></div>
         </div>
       </div>
@@ -954,33 +1574,34 @@ function Inventory({toast}) {
   const filtered=items.filter(x=>x.name.toLowerCase().includes(query.toLowerCase()) && (category==="All" || x.category===category));
   const restock=async(name)=>{
     const x=items.find(i=>i.name===name);
-    try{ need(await sb.from("inventory_items").update({stock:x.min*2}).eq("inv_id",x.id)); await reloadInv(); toast(`${name} stock updated.`); }catch(e){toast(e.message)}
+    try{ need(await sb.from("inventory_items").update({stock:x.min*2}).eq("inv_id",x.id)); await reloadInv(); toast("Stock updated."); }catch(e){toast(e.message,"error")}
   };
 
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Resources" title="Inventory & Expiry" description="Know what is available, what is running low, and what should be used first."/>
+      <SectionTitle eyebrow="Stock" title="Inventory" description="Stock and expiry dates."/>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
         <StatCard icon="package" label="Tracked Items" value={`${items.length}`} accent={C.accent}/>
         <StatCard icon="package-minus" label="Low Stock" value={`${items.filter(x=>x.status==="Low").length}`} accent={C.red}/>
         <StatCard icon="clock-3" label="Expiring Soon" value={`${items.filter(x=>x.soon).length}`} accent={C.amber}/>
-        <StatCard icon="recycle" label="FEFO Status" value="Active" accent={C.blue}/>
+        <StatCard icon="check-circle" label="Healthy Stock" value={`${items.filter(x=>x.status==="Good").length}`} accent={C.blue}/>
       </div>
       <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
         <div className="flex flex-col sm:flex-row gap-3 justify-between mb-5">
-          <div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Stock Monitor</h2><p style={{fontSize:11,color:C.muted}}>FEFO = First Expired, First Out</p></div>
+          <div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Items</h2></div>
           <div className="flex gap-2 items-center"><select value={category} onChange={e=>setCategory(e.target.value)} className="px-3 py-2 rounded-xl outline-none" style={{background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:10}}>{categories.map(c=><option key={c}>{c}</option>)}</select><div className="relative"><Icon name="search" size={14} color={C.muted}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search ingredient..." className="pl-8 pr-3 py-2 rounded-xl outline-none" style={{width:180,background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}/></div></div>
         </div>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {filtered.map(x=>(
-            <div key={x.name} className="p-4 rounded-xl" style={{background:C.raised,border:`1px solid ${x.status==="Low"?"rgba(226,88,79,.25)":C.border}`}}>
+            <div key={x.name} className="p-4 rounded-xl" style={{background:C.raised,border:`1px solid ${x.status==="Low"?`${C.red}40`:C.border}`}}>
               <div className="flex justify-between"><div><div style={{fontSize:12,fontWeight:700}}>{x.name}</div><div style={{fontSize:9,color:C.muted}}>{x.category}</div></div>
-                <span className="px-2 py-1 rounded-lg" style={{fontSize:8,color:x.status==="Low"?C.red:C.accent,background:x.status==="Low"?"rgba(226,88,79,.08)":"rgba(143,209,79,.07)"}}>{x.status}</span></div>
+                <span className="px-2 py-1 rounded-lg" style={{fontSize:8,color:x.status==="Low"?C.red:C.accent,background:x.status==="Low"?`${C.red}14`:`${C.accent}12`}}>{x.status}</span></div>
               <div className="mt-4 flex items-end justify-between"><div><span style={{fontFamily:C.mono,fontSize:20,fontWeight:700}}>{x.stock}</span> <span style={{fontSize:10,color:C.muted}}>{x.unit}</span></div><div className="text-right"><div style={{fontSize:9,color:C.muted}}>Expiry</div><div style={{fontFamily:C.mono,fontSize:10}}>{x.expiry}</div></div></div>
               <div className="mt-3 h-1.5 rounded-full overflow-hidden" style={{background:C.track}}><div className="h-full rounded-full" style={{width:`${Math.min(100,x.stock/(x.min*2)*100)}%`,background:x.status==="Low"?C.red:C.accent}}></div></div>
-              {x.status==="Low" && <button onClick={()=>restock(x.name)} className="mt-3 w-full py-2 rounded-lg cursor-pointer" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10,fontWeight:600}}>Mark Restocked</button>}
+              {x.status==="Low" && <button onClick={()=>restock(x.name)} className="mt-3 w-full py-2 rounded-lg cursor-pointer" style={{background:`${C.accent}14`,color:C.accent,fontSize:10,fontWeight:600}}>Set to 2× min</button>}
             </div>
           ))}
+          {!filtered.length&&<div className="sm:col-span-2 xl:col-span-3 py-8 text-center" style={{color:C.muted,fontSize:13}}>No matching items.</div>}
         </div>
       </div>
     </div>
@@ -989,132 +1610,73 @@ function Inventory({toast}) {
 
 /* ---------------- RECOMMENDATION ---------------- */
 
-function Recommendation({stats,toast}) {
-  const [scenario,setScenario]=useState(10);
+function Recommendation({toast}) {
+  const [reduction,setReduction]=useState(0);
   const [selected,setSelected]=useState(()=>FOOD_ITEMS[0]?.name||"");
-  const [applied,setApplied]=useState(false);
-  const item=FOOD_ITEMS.find(x=>x.name===selected)||FOOD_ITEMS[0];
-  const recommended=Math.max(1,Math.round(item.sold*1.08));
-  const projectedWaste=Math.max(0,item.waste*(1-scenario/100));
-  const savedKg=(item.wasteKg*scenario/100).toFixed(1);
-  const savedMoney=Math.round(Number(savedKg)*item.cost);
-  const demandLow=item.sold < item.prepared*0.78;
-  const risk=item.waste/item.prepared >= .20 ? "High" : item.waste/item.prepared >= .12 ? "Medium" : "Low";
-  const riskColor=risk==="High"?C.red:risk==="Medium"?C.amber:C.accent;
-  const reasonLines=[
-    `Average sales over recent days: ${item.sold} portions`,
-    `${item.name} currently has a ${Math.round(item.waste/item.prepared*100)}% waste rate`,
-    demandLow ? "Demand is below the current production level" : "Demand is relatively stable", 
-    `A small safety buffer is kept above recent demand: ${recommended} portions`,
-    "Similar production patterns are used to avoid repeating overproduction"
-  ];
+  const [saved,setSaved]=useState(false);
+  const [saving,setSaving]=useState(false);
   const {cafeId,user}=useContext(Ctx);
-  const savePlan=async(portions,pct,msg)=>{
-    try{ need(await sb.from("recommendation_plans").insert({cafe_id:cafeId,item_id:item.id,recommended_portions:portions,scenario_pct:pct,created_by:user.user_id})); setApplied(true); toast(msg); }catch(e){toast(e.message)}
-  };
-  const applyScenario=()=>savePlan(Math.max(1,Math.round(item.prepared*(1-scenario/100))),scenario,`${item.name}: ${Math.max(1,Math.round(item.prepared*(1-scenario/100)))}-portion plan saved.`);
-  return (
+  const item=FOOD_ITEMS.find(x=>x.name===selected)||FOOD_ITEMS[0];
+  if(!item) return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Intelligence" title="Smart Recommendation" description="Turn historical production and sales into a practical plan for tomorrow."
-        action={<div className="px-3 py-2 rounded-xl flex items-center gap-2" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:10}}><Icon name="sparkles" size={14}/> Rule-based prediction demo</div>}/>
-
-      <div className="grid xl:grid-cols-[1.15fr_.85fr] gap-4">
-        <div className="p-6 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl flex items-center justify-center" style={{background:"rgba(143,209,79,.10)"}}><Icon name="brain-circuit" size={21} color={C.accent}/></div>
-              <div><div style={{fontFamily:C.heading,fontSize:16,fontWeight:700}}>Tomorrow's Production Plan</div><div style={{fontSize:10.5,color:C.muted}}>Based on recent sales + waste patterns</div></div>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-full" style={{background:`${riskColor}15`,color:riskColor,fontSize:9,fontWeight:700}}>● {risk} waste risk</div>
-          </div>
-          <div className="mt-6"><SelectField label="Select Food Item" value={selected} onChange={(v)=>{setSelected(v);setApplied(false)}} options={FOOD_ITEMS.map(x=>x.name)}/></div>
-          <div className="grid sm:grid-cols-3 gap-3 mt-5">
-            <MetricBox label="Avg. sold" value={`${item.sold}`} sub="portions/day" accent={C.amber}/>
-            <MetricBox label="Current prep" value={`${item.prepared}`} sub="portions/day" accent={C.red}/>
-            <MetricBox label="Recommended" value={`${recommended}`} sub="portions tomorrow" accent={C.accent}/>
-          </div>
-          <div className="mt-5 p-4 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}>
-            <div className="flex items-start gap-3"><Icon name="lightbulb" size={18} color={C.accent}/><div style={{fontSize:12.5,lineHeight:1.7}}><b>Recommendation:</b> Prepare around <b style={{color:C.accent}}>{recommended} portions</b> of {item.name} tomorrow. This keeps a small safety buffer above recent demand without repeating the current overproduction level.</div></div>
-          </div>
-          <div className="mt-4 p-4 rounded-xl" style={{background:"rgba(93,173,226,.055)",border:`1px solid rgba(93,173,226,.18)`}}>
-            <div className="flex items-center gap-2"><Icon name="help-circle" size={16} color={C.blue}/><span style={{fontFamily:C.heading,fontSize:12.5,fontWeight:700}}>Why this recommendation?</span></div>
-            <div className="grid sm:grid-cols-2 gap-x-4 gap-y-2 mt-3">{reasonLines.map((x,i)=><div key={i} className="flex gap-2" style={{fontSize:10.5,color:C.muted,lineHeight:1.5}}><span style={{color:C.blue}}>•</span><span>{x}</span></div>)}</div>
-          </div>
-          <Button className="w-full mt-4" onClick={()=>savePlan(recommended,0,"Recommendation accepted for tomorrow's plan.")} icon="check-circle">Accept Recommendation</Button>
-          {applied && <div className="mt-3 px-3 py-2.5 rounded-xl flex items-center gap-2" style={{background:"rgba(143,209,79,.07)",border:`1px solid ${C.accentDim}`,fontSize:10,color:C.accent}}><Icon name="check-circle-2" size={14}/> Plan marked for tomorrow. Plan saved to the database.</div>}
-        </div>
-
-        <div className="p-6 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="flex items-center justify-between"><div><div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>What-if Simulator</div><p className="mt-1" style={{fontSize:11,color:C.muted}}>Test a production reduction before changing the kitchen plan.</p></div><span className="px-2 py-1 rounded-lg" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontSize:9}}>LIVE MODEL</span></div>
-          <div className="mt-7"><div className="flex justify-between" style={{fontSize:11}}><span>Reduce current production by</span><b style={{color:C.accent}}>{scenario}%</b></div><input type="range" min="0" max="30" value={scenario} onChange={e=>{setScenario(Number(e.target.value));setApplied(false)}} className="w-full mt-4" style={{accentColor:C.accent}}/></div>
-          <div className="grid grid-cols-2 gap-3 mt-7">
-            <MetricBox label="Projected waste" value={`${projectedWaste.toFixed(1)}`} sub="portions" accent={C.red}/>
-            <MetricBox label="Waste saved" value={`${savedKg}`} sub="kg / day" accent={C.accent}/>
-            <MetricBox label="Est. cost saved" value={`${savedMoney.toLocaleString()} ₸`} sub="per day" accent={C.amber}/>
-            <MetricBox label="Annualized*" value={`${Math.round(savedMoney*300/1000)}k ₸`} sub="illustrative" accent={C.blue}/>
-          </div>
-          <div className="mt-5 p-3 rounded-xl" style={{background:C.raised,border:`1px solid ${C.border}`}}><div className="flex items-center gap-2" style={{fontSize:10.5,fontWeight:700}}><Icon name="calculator" size={14} color={C.accent}/> Scenario result</div><div className="mt-2" style={{fontSize:10,color:C.muted,lineHeight:1.6}}>Production: <b style={{color:C.text}}>{item.prepared} → {Math.max(1,Math.round(item.prepared*(1-scenario/100)))} portions</b> · Waste reduction: <b style={{color:C.accent}}>{scenario}%</b></div></div>
-          <Button className="w-full mt-4" onClick={applyScenario} icon="check-circle" variant="subtle">Apply Recommendation</Button>
-          <div className="mt-3" style={{fontSize:9,color:C.muted}}>*Projection only. Real results depend on actual records and operating days.</div>
-        </div>
+      <SectionTitle eyebrow="Plan" title="Production plan"/>
+      <div className="p-6 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+        <p style={{fontSize:13,color:C.muted}}>Add menu items to create a plan.</p>
       </div>
-
-      <div className="grid lg:grid-cols-3 gap-4 mt-4">
-        <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${riskColor}35`}}><div className="flex items-center gap-2"><Icon name="triangle-alert" size={17} color={riskColor}/><div style={{fontFamily:C.heading,fontSize:13,fontWeight:700}}>Waste Risk Alert</div></div><div className="mt-3" style={{fontSize:11,color:C.muted,lineHeight:1.6}}><b style={{color:riskColor}}>{risk} risk:</b> {item.name} may create avoidable waste if production stays at {item.prepared} portions.</div><button onClick={()=>setScenario(Math.min(30,Math.max(10,Math.round((item.waste/item.prepared)*100))))} className="mt-4 cursor-pointer" style={{fontSize:10,color:C.accent}}>Simulate safer plan →</button></div>
-        <FeatureCard icon="calendar-days" title="Day-of-week factor" text="Different demand patterns can be stored for Monday, Friday, weekends and special events."/>
-        <FeatureCard icon="shopping-basket" title="Smart purchasing" text="Production + inventory + predicted demand can suggest how much to purchase."/>
-      </div>  
     </div>
   );
-}
-
-/* ---------------- ENVIRONMENT ---------------- */
-
-function Environment({stats}) {
-  const {snap}=useContext(Ctx);
-  const co2=stats.wasteKg*2.4;
-  const water=stats.wasteKg*900;
+  const recommended=Number(item.sold)>0?Math.max(1,Math.round(item.sold*1.08)):null;
+  const adjusted=Number(item.prepared)>0?Math.max(1,Math.round(item.prepared*(1-reduction/100))):null;
+  const savePlan=async(portions,pct)=>{
+    if(saving) return;
+    setSaving(true);
+    try {
+      need(await sb.from("recommendation_plans").insert({cafe_id:cafeId,item_id:item.id,recommended_portions:portions,scenario_pct:pct,created_by:user.user_id}));
+      setSaved(true);
+      toast("Plan saved.");
+    } catch(e) {
+      toast(e.message,"error");
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Sustainability" title="Environmental Impact" description="Translate measured food waste into an illustrative environmental footprint."/>
-      <div className="p-5 rounded-2xl mb-4" style={{background:C.hero,border:`1px solid ${C.border}`}}>
-        <div className="flex flex-col md:flex-row md:items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{background:"rgba(93,173,226,.09)"}}><Icon name="globe-2" size={28} color={C.blue}/></div>
-          <div className="flex-1"><div style={{fontFamily:C.heading,fontSize:16,fontWeight:700}}>Every kilogram of waste is more than a number.</div><p className="mt-1" style={{fontSize:11,color:C.muted,lineHeight:1.65}}>EcoBite can show estimated CO₂e and water-footprint equivalents so managers can see the environmental side of operational decisions.</p></div>
-          <div className="px-4 py-3 rounded-xl" style={{background:C.raised,fontSize:9,color:C.muted,maxWidth:240}}>Illustrative factors shown here are demo values. Final academic calculations should use cited datasets.</div>
-        </div>
-      </div>
-      <div className="grid md:grid-cols-3 gap-4">
-        <ImpactCard icon="cloud" title="Estimated CO₂e" value={`${co2.toFixed(1)} kg`} label="illustrative daily footprint" accent={C.blue}/>
-        <ImpactCard icon="droplets" title="Water Equivalent" value={`${Math.round(water).toLocaleString()} L`} label="illustrative water footprint" accent={C.blue}/>
-        <ImpactCard icon="leaf" title="Green Score" value="86 / 100" label="current operational score" accent={C.accent} progress={86}/>
-      </div>
-      <div className="grid xl:grid-cols-2 gap-4 mt-4">
-        <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Waste → Impact Breakdown</div>
-          <div className="flex flex-col gap-4 mt-5">
-            {snap.reasons.slice(0,4).map((r,i)=>[r.reason,r.pct,[C.red,C.amber,C.blue,C.purple][i]]).map(([x,v,c])=><div key={x}><div className="flex justify-between mb-1.5" style={{fontSize:10.5}}><span>{x}</span><span style={{fontFamily:C.mono,color:C.muted}}>{v}%</span></div><div className="h-2 rounded-full" style={{background:C.raised}}><div className="h-full rounded-full" style={{width:`${v}%`,background:c}}></div></div></div>)}
+      <SectionTitle eyebrow="Plan" title="Production plan" description="Suggested quantity: sales today + 8%."/>
+      <div className="grid xl:grid-cols-2 gap-4">
+        <div className="p-6 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+          <div className="mb-5"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Suggested plan</h2></div>
+          <SelectField label="Item" value={selected} onChange={v=>{setSelected(v);setSaved(false)}} options={FOOD_ITEMS.map(x=>x.name)}/>
+          <div className="grid sm:grid-cols-3 gap-3 mt-5">
+            <MetricBox label="Sold" value={`${item.sold}`} sub="portions today" accent={C.text}/>
+            <MetricBox label="Prepared" value={`${item.prepared}`} sub="portions today" accent={C.text}/>
+            <MetricBox label="Suggested" value={recommended===null?"—":`${recommended}`} sub="portions tomorrow" accent={C.accent}/>
           </div>
+          <Button className="w-full mt-5" disabled={saving||recommended===null} onClick={()=>savePlan(recommended,0)}>{saving?"Saving…":recommended===null?"No sales data":"Save suggested plan"}</Button>
         </div>
-        <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>How EcoBite Creates Impact</div>
-          <div className="flex flex-col gap-3 mt-5">
-            {[
-              ["1","Measure","Record prepared, sold and wasted food."],
-              ["2","Understand","Find the biggest waste reasons and items."],
-              ["3","Predict","Estimate future demand from historical data."],
-              ["4","Prevent","Change tomorrow's production and purchasing."],
-            ].map(([n,t,d])=><div key={n} className="flex gap-3"><div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{background:"rgba(143,209,79,.08)",color:C.accent,fontFamily:C.mono,fontSize:10}}>{n}</div><div><div style={{fontSize:11.5,fontWeight:700}}>{t}</div><div style={{fontSize:10,color:C.muted,marginTop:2}}>{d}</div></div></div>)}
+
+        <div className="p-6 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
+          <div className="mb-5"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Adjust production</h2></div>
+          <div className="flex items-center justify-between gap-4">
+            <label htmlFor="production-reduction" style={{fontSize:13,color:C.muted}}>Reduce from today's amount</label>
+            <span style={{fontSize:14,fontWeight:600}}>{reduction}%</span>
           </div>
+          <input id="production-reduction" type="range" min="0" max="30" value={reduction} onChange={e=>{setReduction(Number(e.target.value));setSaved(false)}} className="w-full mt-4" style={{accentColor:C.accent}}/>
+          <div className="mt-8">
+            <div style={{fontSize:12,color:C.muted}}>Planned portions</div>
+            <div className="mt-1" style={{fontFamily:C.heading,fontSize:42,fontWeight:600,letterSpacing:"-.06em"}}>{adjusted===null?"—":adjusted}</div>
+          </div>
+          <Button className="w-full mt-5" variant="subtle" disabled={saving||adjusted===null} onClick={()=>savePlan(adjusted,reduction)}>{saving?"Saving…":adjusted===null?"No production data":"Save adjusted plan"}</Button>
         </div>
       </div>
+      {saved && <p className="mt-4" role="status" style={{fontSize:13,color:C.accent}}>Plan saved.</p>}
     </div>
   );
 }
 
 /* ---------------- ANALYTICS ---------------- */
 
-function Analytics({stats}) {
+function Analytics() {
   const [period,setPeriod]=useState("14 days");
   const {cafeId}=useContext(Ctx);
   const [snapA,setSnapA]=useState(null);
@@ -1124,85 +1686,119 @@ function Analytics({stats}) {
   const totalWaste=items.reduce((s,x)=>s+x.wasteKg,0);
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="Decision Center" title="Reports & Analytics" description="Use historical data to understand patterns, losses and improvement opportunities."
+      <SectionTitle eyebrow="Reports" title="Reports" description="Waste and cost by period."
         action={<select value={period} onChange={e=>setPeriod(e.target.value)} className="px-3 py-2 rounded-xl outline-none" style={{background:C.surface,border:`1px solid ${C.border}`,color:C.text,fontSize:11}}><option>7 days</option><option>14 days</option><option>30 days</option></select>}/>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <StatCard icon="database" label="Records Analyzed" value={`${A.records||0}`} sub={dlt(A.records,(A.prev||{}).records)} accent={C.accent}/>
-        <StatCard icon="trash-2" label="Waste This Period" value={`${totalWaste.toFixed(1)} kg`} sub={dlt(totalWaste,(A.prev||{}).wasteKg)} accent={C.red}/>
-        <StatCard icon="coins" label="Estimated Loss" value={`${Math.round(A.stats.loss||0).toLocaleString()} ₸`} sub={dlt(A.stats.loss,(A.prev||{}).loss)} accent={C.amber}/>
-        <StatCard icon="target" label="Goal Progress" value={`${(A.goal||{}).progress||0}%`} sub={`target \u2264 ${(A.goal||{}).target||5}% waste`} accent={C.blue}/>
+        <StatCard icon="database" label="Records" value={`${A.records||0}`} sub={dlt(A.records,(A.prev||{}).records)} accent={C.accent}/>
+        <StatCard icon="trash-2" label="Waste" value={`${totalWaste.toFixed(1)} kg`} sub={dlt(totalWaste,(A.prev||{}).wasteKg)} accent={C.red}/>
+        <StatCard icon="coins" label="Est. cost" value={`${Math.round(A.stats.loss||0).toLocaleString()} ₸`} sub={dlt(A.stats.loss,(A.prev||{}).loss)} accent={C.amber}/>
+        <StatCard icon="target" label="Waste target" value={`${(A.goal||{}).progress||0}%`} sub={`target ${(A.goal||{}).target||5}%`} accent={C.blue}/>
       </div>
       <div className="grid xl:grid-cols-[1.25fr_.75fr] gap-4 mt-4">
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div className="mb-5"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Waste by Food Item</h2><p style={{fontSize:11,color:C.muted}}>Kilograms recorded in the selected period</p></div>
+          <div className="mb-5"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Waste by item</h2></div>
           <div className="flex flex-col gap-4">
-            {items.map(f=><div key={f.id} className="flex items-center gap-3"><div className="w-28 shrink-0" style={{fontSize:10.5}}>{f.name}</div><div className="flex-1 h-7 rounded-lg overflow-hidden relative" style={{background:C.raised}}><div className="h-full rounded-lg" style={{width:`${f.wasteKg/Math.max(...items.map(x=>x.wasteKg),1)*100}%`,background:"rgba(226,88,79,.72)"}}></div><span className="absolute right-2 top-1/2 -translate-y-1/2" style={{fontFamily:C.mono,fontSize:9}}>{f.wasteKg} kg</span></div></div>)}
+            {items.map(f=><div key={f.id} className="flex items-center gap-3"><div className="w-28 shrink-0" style={{fontSize:10.5}}>{f.name}</div><div className="flex-1 h-7 rounded-lg overflow-hidden relative" style={{background:C.raised}}><div className="h-full rounded-lg" style={{width:`${f.wasteKg/Math.max(...items.map(x=>x.wasteKg),1)*100}%`,background:`${C.red}b8`}}></div><span className="absolute right-2 top-1/2 -translate-y-1/2" style={{fontFamily:C.mono,fontSize:9}}>{f.wasteKg} kg</span></div></div>)}
+            {!items.length && <div style={{fontSize:13,color:C.muted}}>No records for this period.</div>}
           </div>
         </div>
         <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-          <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Waste Reasons</div>
+          <div style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Reasons</div>
           <div className="mt-6 flex justify-center"><Donut parts={A.reasons.slice(0,4).map((r,i)=>[r.pct,[C.red,C.amber,C.blue,C.purple][i]])}/></div>
           <div className="grid grid-cols-2 gap-2 mt-5">{A.reasons.slice(0,4).map((r,i)=>[r.reason,r.pct,[C.red,C.amber,C.blue,C.purple][i]]).map(([t,v,c])=><div key={t} className="flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{background:c}}></span><span style={{fontSize:9,color:C.muted}}>{t}</span><span className="ml-auto" style={{fontFamily:C.mono,fontSize:9}}>{v}%</span></div>)}</div>
         </div>
-      </div>
-      <div className="grid md:grid-cols-3 gap-4 mt-4">
-        <Insight title="Best opportunity" text="Chicken Rice contributes the largest share of avoidable waste. Reduce tomorrow's batch first." icon="target"/>
-        <Insight title="Pattern detected" text="Waste increases after the lunch peak. End-of-service batch sizing should be reviewed." icon="activity"/>
-        <Insight title="Financial signal" text="Small daily production changes can reduce repeated ingredient and labor losses." icon="coins"/>
       </div>
     </div>
   );
 }
 
 function Donut({parts=[]}) {
-  let a=0; const g=parts.length?parts.map(([p,c])=>{const t=`${c} ${a}% ${a+p}%`;a+=p;return t}).join(","):"#27352B 0 100%";
-  return <div className="w-36 h-36 rounded-full relative flex items-center justify-center" style={{background:`conic-gradient(${g})`}}><div className="w-24 h-24 rounded-full flex flex-col items-center justify-center" style={{background:C.surface}}><span style={{fontFamily:C.mono,fontSize:18,fontWeight:700}}>100%</span><span style={{fontSize:8,color:C.muted}}>classified</span></div></div>;
+  const total=parts.reduce((sum,[percentage])=>sum+Number(percentage||0),0);
+  if(total<=0) return <div className="h-36 flex items-center justify-center" style={{fontSize:11,color:C.muted}}>No classified waste data</div>;
+  let a=0; const g=parts.map(([p,c])=>{const t=`${c} ${a}% ${a+Number(p)}%`;a+=Number(p);return t}).join(",");
+  return <div className="w-36 h-36 rounded-full relative flex items-center justify-center" style={{background:`conic-gradient(${g})`}}><div className="w-24 h-24 rounded-full flex flex-col items-center justify-center" style={{background:C.surface}}><span style={{fontFamily:C.mono,fontSize:18,fontWeight:700}}>{Math.round(total)}%</span><span style={{fontSize:8,color:C.muted}}>classified</span></div></div>;
 }
-function Insight({title,text,icon}) {
-  return <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}><Icon name={icon} size={18} color={C.accent}/><div className="mt-3" style={{fontFamily:C.heading,fontSize:12.5,fontWeight:600}}>{title}</div><p className="mt-2" style={{fontSize:10.5,color:C.muted,lineHeight:1.65}}>{text}</p></div>;
-}
-
 /* ---------------- ADMIN ---------------- */
 
 function Admin({toast}) {
   const {snap}=useContext(Ctx);
   const [users,reloadU]=useQuery(async()=>need(await sb.from("users").select("user_id,name,email,role,status,phone_number").order("user_id")),[]);
+  const [adding,setAdding]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [formError,setFormError]=useState("");
+  const [name,setName]=useState("");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const closeAdd=()=>{setAdding(false);setFormError("");setName("");setEmail("");setPassword("");};
   const toggle=async(u)=>{
-    try{ need(await sb.from("users").update({status:u.status==="Active"?"Paused":"Active"}).eq("user_id",u.user_id)); await reloadU(); toast("User status updated."); }catch(e){toast(e.message)}
+    try{ need(await sb.from("users").update({status:u.status==="Active"?"Paused":"Active"}).eq("user_id",u.user_id)); await reloadU(); toast("Status updated."); }catch(e){toast(e.message,"error")}
   };
-  const addUser=async()=>{
-    const name=prompt("Full name?"); const email=name&&prompt("Email?"); const pw=email&&prompt("Password (min 5 characters)?");
-    if(!pw) return;
-    const r=await sb.rpc("register_user",{p_name:name,p_email:email,p_password:pw,p_role:"kitchen"});
-    if(r.error) return toast(r.error.message);
-    await reloadU(); toast("User created.");
+  const addUser=async(e)=>{
+    e.preventDefault();
+    if(saving) return;
+    if(!name.trim()) return setFormError("Enter a name.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setFormError("Enter a valid email.");
+    if(password.length<5) return setFormError("Use at least 5 characters for the password.");
+    setFormError("");
+    setSaving(true);
+    try {
+      need(await sb.rpc("register_user",{p_name:name.trim(),p_email:email.trim(),p_password:password,p_role:"kitchen"}));
+      await reloadU();
+      setAdding(false);
+      setName("");setEmail("");setPassword("");
+      toast("User created.");
+    } catch(e) {
+      setFormError(e.message);
+    } finally {
+      setSaving(false);
+    }
   };
   return (
     <div className="page-enter">
-      <SectionTitle eyebrow="System Control" title="Administration" description="Manage access, users and system activity."/>
+      <SectionTitle eyebrow="Team" title="Users" description="Manage account access."/>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-4">
         <StatCard icon="users" label="Users" value={`${users.length}`} accent={C.accent}/>
         <StatCard icon="shield-check" label="Active" value={`${users.filter(x=>x.status==="Active").length}`} accent={C.blue}/>
-        <StatCard icon="database" label="Audit Events" value={`${snap.records||0}`} accent={C.amber}/>
-        <StatCard icon="server" label="Database" value="Ready" accent={C.accent}/>
+        <StatCard icon="database" label="Records" value={`${snap.records||0}`} accent={C.amber}/>
+        <StatCard icon="utensils" label="Menu items" value={`${FOOD_ITEMS.length}`} accent={C.accent}/>
       </div>
       <div className="p-5 rounded-2xl" style={{background:C.surface,border:`1px solid ${C.border}`}}>
-        <div className="flex justify-between mb-4"><div><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>User Access</h2><p style={{fontSize:11,color:C.muted}}>Live users from the database.</p></div><Button icon="user-plus" onClick={addUser}>Add User</Button></div>
-        <div className="overflow-x-auto"><table className="w-full"><thead><tr style={{fontSize:9,color:C.muted,borderBottom:`1px solid ${C.border}`}}><th className="text-left pb-3">USER</th><th className="text-left pb-3">EMAIL · ROLE</th><th className="text-left pb-3">STATUS</th><th className="text-right pb-3">ACTION</th></tr></thead>
-          <tbody>{users.map(u=><tr key={u.user_id} style={{borderBottom:`1px solid ${C.border}`}}><td className="py-3" style={{fontSize:11.5,fontWeight:600}}>{u.name}</td><td className="py-3" style={{fontSize:10,color:C.muted}}>{u.email} · {u.phone_number||"no phone"} · {u.role}</td><td className="py-3"><span style={{fontSize:9,color:u.status==="Active"?C.accent:C.red}}>{u.status}</span></td><td className="py-3 text-right"><button onClick={()=>toggle(u)} className="px-2.5 py-1.5 rounded-lg cursor-pointer" style={{background:C.raised,color:C.muted,fontSize:9}}>{u.status==="Active"?"Pause":"Activate"}</button></td></tr>)}</tbody>
+        <div className="flex justify-between items-center mb-4"><h2 style={{fontFamily:C.heading,fontSize:15,fontWeight:600}}>Team</h2><Button onClick={()=>{setFormError("");setAdding(true)}}>Add user</Button></div>
+        <div className="overflow-x-auto"><table className="w-full"><thead><tr style={{fontSize:9,color:C.muted,borderBottom:`1px solid ${C.border}`}}><th className="text-left pb-3">NAME</th><th className="text-left pb-3">EMAIL</th><th className="text-left pb-3">ROLE</th><th className="text-left pb-3">STATUS</th><th className="text-right pb-3">ACTION</th></tr></thead>
+          <tbody>{users.length?users.map(u=><tr key={u.user_id} style={{borderBottom:`1px solid ${C.border}`}}><td className="py-3" style={{fontSize:12,fontWeight:600}}>{u.name}</td><td className="py-3" style={{fontSize:11,color:C.muted}}>{u.email}</td><td className="py-3" style={{fontSize:11,color:C.muted}}>{u.role}</td><td className="py-3"><span style={{fontSize:11,color:u.status==="Active"?C.accent:C.red}}>{u.status}</span></td><td className="py-3 text-right"><button onClick={()=>toggle(u)} className="px-3 py-2 rounded-full cursor-pointer" style={{background:C.raised,color:C.text,fontSize:11}}>{u.status==="Active"?"Pause":"Activate"}</button></td></tr>):<tr><td colSpan="5" className="py-6" style={{color:C.muted,fontSize:13}}>No users yet.</td></tr>}</tbody>
         </table></div>
       </div>
+      {adding&&<div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
+        <section className="w-full max-w-md rounded-2xl p-6" role="dialog" aria-modal="true" aria-labelledby="add-user-title" style={{background:C.surface,border:`1px solid ${C.border}`,boxShadow:"0 24px 80px rgba(0,0,0,.24)"}}>
+          <div className="flex items-center justify-between mb-5">
+            <h2 id="add-user-title" style={{fontFamily:C.heading,fontSize:20,fontWeight:600}}>Add user</h2>
+            <button type="button" aria-label="Close" onClick={closeAdd} disabled={saving} className="w-9 h-9 rounded-full cursor-pointer disabled:opacity-40" style={{background:C.raised,color:C.muted,fontSize:20}}>×</button>
+          </div>
+          <form onSubmit={addUser} className="flex flex-col gap-4">
+            <InputField label="Name" value={name} onChange={setName} placeholder="Full name" required/>
+            <InputField label="Email" value={email} onChange={setEmail} placeholder="name@example.com" type="email" required/>
+            <InputField label="Temporary password" value={password} onChange={setPassword} placeholder="At least 5 characters" type="password" required minLength={5}/>
+            {formError&&<div className="auth-error" role="alert">{formError}</div>}
+            <div className="flex justify-end gap-2 mt-1">
+              <Button variant="ghost" onClick={closeAdd} disabled={saving}>Cancel</Button>
+              <Button type="submit" disabled={saving}>{saving?"Saving…":"Create user"}</Button>
+            </div>
+          </form>
+        </section>
+      </div>}
     </div>
   );
 }
 
 /* ---------------- HELPERS ---------------- */
 
-function InputField({label,value,onChange,placeholder,type="text"}) {
-  return <div><label style={{fontSize:10.5,color:C.muted}}>{label}</label><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} className="w-full mt-1.5 px-3.5 py-2.75 rounded-xl outline-none" style={{height:42,background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:12}}/></div>;
+function InputField({label,value,onChange,placeholder,type="text",required=false,minLength}) {
+  const id=label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  return <div><label htmlFor={id} style={{fontSize:10.5,color:C.muted}}>{label}</label><input id={id} type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} required={required} minLength={minLength} className="w-full mt-1.5 px-3.5 py-2.75 rounded-xl outline-none" style={{height:42,background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:12}}/></div>;
 }
 function SelectField({label,value,onChange,options}) {
-  return <div><label style={{fontSize:10.5,color:C.muted}}>{label}</label><select value={value} onChange={e=>onChange(e.target.value)} className="w-full mt-1.5 px-3.5 rounded-xl outline-none" style={{height:42,background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:12}}>{options.map(x=><option key={x}>{x}</option>)}</select></div>;
+  const id=label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  return <div><label htmlFor={id} style={{fontSize:10.5,color:C.muted}}>{label}</label><select id={id} value={value} onChange={e=>onChange(e.target.value)} className="w-full mt-1.5 px-3.5 rounded-xl outline-none" style={{height:42,background:C.raised,border:`1px solid ${C.border}`,color:C.text,fontSize:12}}>{options.map(x=><option key={x}>{x}</option>)}</select></div>;
 }
 
 /* ---------------- APP ---------------- */
@@ -1211,19 +1807,24 @@ function App() {
   const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("eb-theme")||"light"}catch(e){return "light"}});
   Object.assign(C,THEMES[theme]||THEMES.light);
   const toggleTheme=()=>setTheme(t=>{const n=t==="dark"?"light":"dark";try{localStorage.setItem("eb-theme",n)}catch(e){}return n});
+  const [language,setLanguage]=useState(()=>{try{const saved=localStorage.getItem("eb-language");return LANDING_COPY[saved]?saved:"ru"}catch(e){return "ru"}});
+  const [authOpen,setAuthOpen]=useState(false);
+  const [authMode,setAuthMode]=useState("register");
   const [authed,setAuthed]=useState(false);
   const [user,setUser]=useState(null);
   const [role,setRole]=useState(null);
   const [page,setPage]=useState("dashboard");
   const [toastMsg,setToastMsg]=useState("");
+  const [toastTone,setToastTone]=useState("success");
+  const toastTimer=useRef(null);
   const [cafes,setCafes]=useState([]);
   const [cafeId,setCafeId]=useState(null);
   const [snap,setSnap]=useState({items:[],stats:{},trend:[],reasons:[],records:0,cafe:null});
-  const setStats=()=>{};
+  const handleLanguageChange=value=>{setLanguage(value);try{localStorage.setItem("eb-language",value)}catch(e){}};
   const reload=async()=>{
     if(!cafeId) return;
     const r=await sb.rpc("app_snapshot",{p_cafe:cafeId,p_days:1});
-    if(r.error) return toast(r.error.message);
+    if(r.error) return toast(r.error.message,"error");
     setSnap({...r.data,cafe:cafeId});
   };
   useEffect(()=>{
@@ -1239,12 +1840,14 @@ function App() {
   const stats={prepared:ss.prepared||0,sold:ss.sold||0,wasteKg:ss.wasteKg||0,preparedKg:ss.preparedKg||0,revenue:ss.revenue||0,wasteRate:ss.preparedKg?Number((ss.wasteKg/ss.preparedKg*100).toFixed(1)):0};
   FOOD_ITEMS=snap.items||[];
   const ctx={cafes,cafeId,setCafeId,user,reload,snap,theme,toggleTheme};
-  const [logs,setLogs]=useState(INITIAL_LOGS);
 
-  const toast=(msg)=>{
+  const toast=(msg,tone="success")=>{
+    clearTimeout(toastTimer.current);
     setToastMsg(msg);
-    setTimeout(()=>setToastMsg(""),2800);
+    setToastTone(tone);
+    toastTimer.current=setTimeout(()=>{setToastMsg("");toastTimer.current=null},2800);
   };
+  useEffect(()=>()=>clearTimeout(toastTimer.current),[]);
 
   useEffect(()=>{
     document.body.style.background=C.bg;
@@ -1255,39 +1858,39 @@ function App() {
   });
 
   useEffect(()=>{
-    if(role==="kitchen" && ["sales","environment"].includes(page)) setPage("dashboard");
+    if(role==="kitchen" && page==="sales") setPage("dashboard");
     if(role==="admin" && !["dashboard","inventory","analytics","admin"].includes(page)) setPage("dashboard");
   },[role]);
 
-  if(!authed) return <AuthScreen theme={theme} toggleTheme={toggleTheme} onAuth={u=>{setUser(u);setAuthed(true)}}/>;
+  if(!authed&&!authOpen) return <MarketingHome language={language} onLanguageChange={handleLanguageChange} onOpenAuth={mode=>{setAuthMode(mode);setAuthOpen(true)}} theme={theme} onToggleTheme={toggleTheme}/>;
+  if(!authed) return <AuthScreen language={language} onLanguageChange={handleLanguageChange} initialMode={authMode} onBack={()=>setAuthOpen(false)} onAuth={u=>{setUser(u);setAuthed(true)}} theme={theme} onToggleTheme={toggleTheme}/>;
   if(!role) return <RoleSelect theme={theme} toggleTheme={toggleTheme} user={user} onPick={r=>{if(r==="admin" && user.role!=="admin") return; setRole(r);setPage("dashboard");if(user.role!=="admin") sb.from("users").update({role:r}).eq("user_id",user.user_id).then(()=>{})}}/>;
 
   const logout=()=>{setAuthed(false);setRole(null);setUser(null);};
   const changeRole=()=>setRole(null);
 
   const renderPage=()=>{
-    if(page==="dashboard") return <Dashboard stats={stats} logs={logs} setPage={setPage}/>;
-    if(page==="production") return <Production stats={stats} setStats={setStats} toast={toast}/>;
-    if(page==="sales") return <Sales stats={stats} setStats={setStats} toast={toast}/>;
-    if(page==="waste") return <WasteLog stats={stats} setStats={setStats} logs={logs} setLogs={setLogs} toast={toast}/>;
+    if(page==="dashboard") return <Dashboard stats={stats} setPage={setPage} role={role}/>;
+    if(page==="production") return <Production toast={toast}/>;
+    if(page==="sales") return <Sales toast={toast} stats={stats}/>;
+    if(page==="waste") return <WasteLog stats={stats} toast={toast}/>;
     if(page==="inventory") return <Inventory toast={toast}/>;
-    if(page==="recommendation") return <Recommendation stats={stats} toast={toast}/>;
-    if(page==="environment") return <Environment stats={stats}/>;
-    if(page==="analytics") return <Analytics stats={stats}/>;
+    if(page==="recommendation") return <Recommendation toast={toast}/>;
+    if(page==="analytics") return <Analytics/>;
     if(page==="admin") return <Admin toast={toast}/>;
-    return <Dashboard stats={stats} logs={logs} setPage={setPage}/>;
+    return <Dashboard stats={stats} setPage={setPage} role={role}/>;
   };
 
   return (
-    <Ctx.Provider value={ctx}><div className="min-h-screen flex" style={{background:C.bg,color:C.text}}>
+    <Ctx.Provider value={ctx}><div className="workspace-app min-h-screen flex" style={workspaceThemeStyle(theme)}>
       <Sidebar active={page} setActive={setPage} role={role} onLogout={logout} onChangeRole={changeRole}/>
       <div className="flex-1 min-w-0">
         <TopBar user={user} role={role} onChangeRole={changeRole} onLogout={logout}/>
-        <main className="px-4 sm:px-6 py-6 pb-24 lg:pb-8 max-w-[1450px] mx-auto" key={snap.cafe}>{snap.cafe===cafeId&&cafeId?renderPage():<div style={{color:C.muted,fontSize:13}}>Loading data from Supabase…</div>}</main>
+        <main className="px-4 sm:px-6 py-8 pb-24 lg:pb-8 max-w-[1240px] mx-auto" key={snap.cafe}>{snap.cafe===cafeId&&cafeId?renderPage():<div style={{color:C.muted,fontSize:13}}>Loading…</div>}</main>
       </div>
       <MobileNav active={page} setActive={setPage} role={role}/>
 
-      {toastMsg && <div className="fixed right-4 bottom-20 lg:bottom-6 z-[80] toast px-4 py-3 rounded-xl flex items-center gap-2" style={{background:C.raised,border:`1px solid ${C.accentDim}`,boxShadow:"0 15px 50px rgba(0,0,0,.35)",fontSize:11.5}}><Icon name="check-circle-2" size={16} color={C.accent}/>{toastMsg}</div>}
+      {toastMsg && <div className="fixed right-4 bottom-20 lg:bottom-6 z-[80] toast px-4 py-3 rounded-xl flex items-center gap-2" role={toastTone==="error"?"alert":"status"} style={{background:C.surface,border:`1px solid ${toastTone==="error"?C.red:C.border}`,boxShadow:"0 15px 50px rgba(0,0,0,.2)",fontSize:12}}><Icon name={toastTone==="error"?"circle-alert":"circle-check"} size={16} color={toastTone==="error"?C.red:C.accent}/>{toastMsg}</div>}
     </div></Ctx.Provider>
   );
 }
